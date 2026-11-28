@@ -75,7 +75,13 @@ export function MainPage() {
                         </details>
                     </nav>
                     <div className="mp__right">
-                        <button type="button" className="mp__chip" style={chip}>Notifikationer</button>
+                        <details className="mp__dd" style={chip}>
+                            <summary>🔔<span aria-hidden="true">▾</span></summary>
+                            <div style={{ background: c.surface, borderColor: c.border }}>Notifikationer
+                                <a href="/ferie" style={{ color: c.text }}>Notifikation</a>
+                                <a href="/fravaer" style={{ color: c.text }}>Notifkation</a>
+                            </div>
+                        </details>
                         <span className="mp__chip" style={chip}>{company}</span>
                     </div>
                 </header>
