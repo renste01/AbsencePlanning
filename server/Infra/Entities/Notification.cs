@@ -2,7 +2,7 @@
 
 namespace Infra.Entities;
 
-[Table("Notification")]
+[Table("Notifications")]
 public class Notification
 {
     [PrimaryKey, Identity] public int NotificationId { get; set; }
