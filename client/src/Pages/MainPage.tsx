@@ -1,4 +1,4 @@
-﻿import { useRef, useState, type ReactNode } from "react";
+﻿import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BE_COLOURS as COLOURS } from "@/Colours.tsx";
 import "../index.css";
 import { Link } from "react-router";
@@ -22,6 +22,7 @@ function Icon({ size = 20, stroke = 1.6, children }: { size?: number; stroke?: n
         </svg>
     );
 }
+
 const UserIcon = (p: { size?: number }) => <Icon {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="10" r="3" /><path d="M6.2 18.5c1.3-2 3.3-3 5.8-3s4.5 1 5.8 3" /></Icon>;
 const CalIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></Icon>;
 const CalPlusIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" /></Icon>;
@@ -30,6 +31,16 @@ const ClockIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><circl
 const HelpIcon = (p: { size?: number }) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01" /></Icon>;
 const PlaneIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></Icon>;
 
+
+type Notification = {
+    notificationId: number;
+    content: string;
+    type: string;
+    createdAt: string;
+    seen: boolean;
+};
+
+    
 export function MainPage() {
     // TODO: hent fra backend
     const company = "Din virksomhed";
@@ -42,6 +53,20 @@ export function MainPage() {
     const c = COLOURS;
     const tile = { background: c.surface, borderColor: c.border, color: c.text };
     const chip = { background: c.bg, borderColor: c.border, color: c.text };
+
+    
+        const [notifications, setNotifications] = useState<Notification[]>([]);
+
+        useEffect(() => {
+            const token = localStorage.getItem("absencePlanning_token");
+
+            fetch("/api/notifications", {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+                .then((res) => (res.ok ? res.json() : []))
+                .then(setNotifications)
+                .catch(() => setNotifications([]));
+        }, []);
 
     return (
         <div className="mp" style={{ background: c.bg, color: c.text }}>
@@ -76,10 +101,13 @@ export function MainPage() {
                     </nav>
                     <div className="mp__right">
                         <details className="mp__dd" style={chip}>
-                            <summary>🔔<span aria-hidden="true">▾</span></summary>
-                            <div style={{ background: c.surface, borderColor: c.border }}>Notifikationer
-                                <a href="/ferie" style={{ color: c.text }}>Notifikation</a>
-                                <a href="/fravaer" style={{ color: c.text }}>Notifkation</a>
+                            <summary aria-label="Notifikationer">🔔</summary>
+                            <div style={{ background: c.surface, borderColor: c.border, color: c.text }}>
+                                {notifications.length === 0 ? (
+                                    <p>Ingen notifikationer</p>
+                                ) : (
+                                    notifications.map((n) => <p key={n.notificationId}>{n.content}</p>)
+                                )}
                             </div>
                         </details>
                         <span className="mp__chip" style={chip}>{company}</span>
