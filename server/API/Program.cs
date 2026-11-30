@@ -7,8 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var cs = builder.Configuration.GetConnectionString("Default")
-         ?? throw new InvalidOperationException("Connection string 'Default' mangler");
+var cs = builder.Configuration.GetConnectionString("DefaultConnection")
+         ?? builder.Configuration.GetConnectionString("Default")
+         ?? throw new InvalidOperationException("Connection string mangler");
+
 builder.Services.AddScoped(_ => new DatabaseConnection(cs));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CalendarRepository>();
@@ -17,7 +19,11 @@ builder.Services.AddScoped<VacationBalanceService>();
 builder.Services.AddScoped<VacationRequestRepository>();
 builder.Services.AddScoped<VacationRequestService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<Authservice>();
+builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<UserAccountService>();
 builder.Services.AddControllers();
+builder.Services.AddOpenApiDocument();
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtSecret = jwtSection["Secret"]
@@ -41,14 +47,25 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:3000")
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
 var app = builder.Build();
 
+app.UseOpenApi();
+app.UseSwaggerUi();
+app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.MapGet("/db-test", (DatabaseConnection db) => $"Forbindelse OK. Employees: {db.Employees.Count()}");
-// app.MapGet("/", () => "Hello World!");
 
 app.MapGet("/api/calendar", async (DateOnly fromDate, DateOnly toDate, CalendarRepository repo) =>
     await repo.GetEventsAsync(fromDate, toDate));
@@ -56,4 +73,5 @@ app.MapGet("/api/calendar", async (DateOnly fromDate, DateOnly toDate, CalendarR
 app.MapVacationBalanceEndpoints();
 app.MapVacationRequestEndpoints();
 
+app.Run();
 app.Run();
