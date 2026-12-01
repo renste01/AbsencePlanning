@@ -43,6 +43,7 @@ public class UserAccountService(DatabaseConnection db)
         if (await users.AnyAsync(u => u.UserName == normalizedUserName))
             return null;
 
+        // Only one Accountant and one SystemOwner are allowed.
         if (IsSingletonRole(roleName) &&
             await users.AnyAsync(u => u.RoleName == roleName))
             return null;
@@ -63,6 +64,7 @@ public class UserAccountService(DatabaseConnection db)
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
+            // THis protects against two registrations happening at the same time
             return null;
         }
 
@@ -104,6 +106,7 @@ public class UserAccountService(DatabaseConnection db)
                 u.RoleName == roleName))
             return null;
 
+        // Makes sure you can't delete last systemOwner account
         if (user.RoleName == Roles.SystemOwner &&
             roleName != Roles.SystemOwner &&
             !await users.AnyAsync(u =>
@@ -139,6 +142,7 @@ public class UserAccountService(DatabaseConnection db)
     public async Task<bool> ChangePasswordAsync(int id, string password)
     {
         var user = await GetByIdAsync(id);
+        // Password changes is only for systemOwner
         if (user is null || !IsSingletonRole(user.RoleName))
             return false;
 
@@ -159,6 +163,7 @@ public class UserAccountService(DatabaseConnection db)
         if (user is null)
             return false;
 
+        // Keeps at least one SystemOwner account
         if (user.RoleName == Roles.SystemOwner &&
             !await _db.UserAccounts.AnyAsync(u =>
                 u.UserAccountId != id &&

@@ -18,6 +18,7 @@ public class Authservice(DatabaseConnection db, UserAccountService userAccountSe
         string userName,
         string roleName)
     {
+        // Transaction to make sure everything gets saved or nothing gets saved in case of an error
         using var transaction = _db.BeginTransaction();
 
         var employee = new Employee
