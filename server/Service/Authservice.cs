@@ -5,35 +5,19 @@ using LinqToDB.Async;
 
 namespace Service;
 
-public class Authservice(DatabaseConnection db)
+public class Authservice(DatabaseConnection db, UserAccountService userAccountService)
 {
     private readonly DatabaseConnection _db = db;
+    private readonly UserAccountService _userAccountService = userAccountService;
 
-    
-    //method for registering a user, it checks for email, username, password and role.
-    //it also checks if the email or username has been used before
     public async Task<UserAccount?> RegisterAsync(
         string firstName,
         string lastName,
         string email, 
         string password, 
-        string userName)
+        string userName,
+        string roleName)
     {
-        var normalizedEmail = email.Trim().ToLowerInvariant();
-        var normalizedUserName = userName.Trim().ToLowerInvariant();
-        var hasher = new PasswordHasher();
-
-        IQueryable<UserAccount> users = _db.UserAccounts;
-        
-        if (await users.AnyAsync(
-            u => u.Email == normalizedEmail))
-            return null;
-        
-        
-        if (await users.AnyAsync(
-            u => u.UserName == normalizedUserName))
-            return null;
-// Creates a transaction, so either all gets send or nothing
         using var transaction = _db.BeginTransaction();
 
         var employee = new Employee
@@ -44,16 +28,16 @@ public class Authservice(DatabaseConnection db)
         };
         employee.EmployeeId = await _db.InsertWithInt32IdentityAsync(employee);
 
-        var user = new UserAccount()
-        {
-            EmployeeId = employee.EmployeeId,
-            Email = normalizedEmail,
-            UserName = normalizedUserName,
-            PasswordHash = hasher.Hash(password),
-            RoleName = Roles.Employee
-        };
+        var user = await _userAccountService.CreateAsync(
+            employee.EmployeeId,
+            roleName,
+            email,
+            userName,
+            password);
 
-        user.UserAccountId = await _db.InsertWithInt32IdentityAsync(user);
+        if (user is null)
+            return null;
+
         transaction.Commit();
         return user;
     }

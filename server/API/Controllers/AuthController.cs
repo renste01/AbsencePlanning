@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Infra.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service;
 
@@ -27,7 +28,8 @@ public class AuthController : ControllerBase
         [Required, MinLength(1)] string LastName,
         [Required, EmailAddress] string Email,
         [Required, MinLength(8)] string Password,
-        [Required, MinLength(1)] string UserName);
+        [Required, MinLength(1)] string UserName,
+        [Required, RegularExpression("^(Employee|Accountant|SystemOwner)$")] string RoleName);
 
     public record LoginRequest(
         [Required] string UserName,
@@ -37,28 +39,37 @@ public class AuthController : ControllerBase
         int Id,
         string Email,
         string UserName,
+        string RoleName,
         string Token);
 
+    public record RegisteredUserResponse(
+        int UserAccountId,
+        int EmployeeId,
+        string RoleName,
+        string Email,
+        string UserName);
+
+    [Authorize(Roles = Roles.SystemOwner)]
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
+    public async Task<ActionResult<RegisteredUserResponse>> Register(RegisterRequest request)
     {
         var user = await _authservice.RegisterAsync(
             request.FirstName,
             request.LastName,
             request.Email,
             request.Password,
-            request.UserName);
+            request.UserName,
+            request.RoleName);
 
         if (user is null)
-            return Conflict("An account with that email or username already exists.");
+            return Conflict("Email, username or role is already in use.");
 
-        var token = _jwttokenservice.CreateToken(user);
-
-        return Ok(new AuthResponse(
+        return Created($"/api/users/{user.UserAccountId}", new RegisteredUserResponse(
             user.UserAccountId,
+            user.EmployeeId,
+            user.RoleName,
             user.Email,
-            user.UserName,
-            token));
+            user.UserName));
     }
 
     [HttpPost("login")]
@@ -77,6 +88,7 @@ public class AuthController : ControllerBase
             user.UserAccountId,
             user.Email,
             user.UserName,
+            user.RoleName,
             token));
     }
 }

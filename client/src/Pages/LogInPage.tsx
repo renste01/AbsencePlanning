@@ -1,14 +1,12 @@
-import { useState, type FormEvent } from "react";
+import {useState, type FormEvent} from "react";
 import "../index.css";
-import { BE_COLOURS as COLOURS } from "@/Colours.tsx";
+import {BE_COLOURS as COLOURS} from "@/Colours.tsx";
 
 type LoginProps = {
     onLogin: (username: string, password: string) => Promise<void>;
-    onSwitchToRegister: () => void;
 };
 
-export function LogIn({ onLogin, onSwitchToRegister }: LoginProps) 
-{
+export function LogIn({onLogin}: LoginProps) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -32,58 +30,55 @@ export function LogIn({ onLogin, onSwitchToRegister }: LoginProps)
     }
 
     const c = COLOURS;
-    
-  return (
-    <main className="login" style={{background: c.bg}}>
-      <section className="login__container">
-        <h1 id="login-title" className="login__title" style={{color: c.text}}>Login</h1>
-        <p className="login__sub" style={{color: c.text}}>Log in or register</p>
 
-        <form noValidate onSubmit={handleSubmit}>
-          <label className="login__field" style={{color: c.text}}>
-            Username
-            <input
-              type="text"
-              autoComplete="username"
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              style={{background: c.surface,
-                borderColor: c.border,
-                color: c.text}}
-            />
-          </label>
+    return (
+        <main className="login" style={{background: c.bg}}>
+            <section className="login__container">
+                <h1 id="login-title" className="login__title" style={{color: c.text}}>Login</h1>
+                <p className="login__sub" style={{color: c.text}}>Log in</p>
 
-          <label className="login__field" style={{color: c.text}}>
-            Password
-            <input
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={{background: c.surface,
-                  borderColor: c.border,
-                  color: c.text}}
-            />
-          </label>
+                <form noValidate onSubmit={handleSubmit}>
+                    <label className="login__field" style={{color: c.text}}>
+                        Username
+                        <input
+                            type="text"
+                            autoComplete="username"
+                            required
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            style={{
+                                background: c.surface,
+                                borderColor: c.border,
+                                color: c.text
+                            }}
+                        />
+                    </label>
 
-          <button className="login__btn" type="submit" disabled={busy} style={{color: c.surface}}> 
-              {busy ? "Logging in..." : "Log In"}
-          
-          </button>
-        </form>
-        <button
-          type="button"
-          onClick={onSwitchToRegister}
-          style={{ background: c.surface, borderColor: c.border, color: c.text }}
-        >
-          Register
-        </button>
-      </section>
+                    <label className="login__field" style={{color: c.text}}>
+                        Password
+                        <input
+                            type="password"
+                            autoComplete="current-password"
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            style={{
+                                background: c.surface,
+                                borderColor: c.border,
+                                color: c.text
+                            }}
+                        />
+                    </label>
 
-    </main>
-  );
+                    <button className="login__btn" type="submit" disabled={busy} style={{color: c.surface}}>
+                        {busy ? "Logging in..." : "Log In"}
+
+                    </button>
+                </form>
+            </section>
+
+        </main>
+    );
 }
 
 export default LogIn;

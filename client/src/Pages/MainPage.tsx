@@ -49,6 +49,7 @@ export function MainPage() {
     const [collapsed, setCollapsed] = useState(false);
     // TODO: hent brugerens anmodninger fra backend
     const [requests] = useState<VacationRequest[]>([]);
+    const isSystemOwner = localStorage.getItem("absencePlanning_role") === "SystemOwner";
 
     const c = COLOURS;
     const tile = { background: c.surface, borderColor: c.border, color: c.text };
@@ -154,6 +155,14 @@ export function MainPage() {
                         <span className="mp__tile-title">Ferie og fravær</span>
                         <span className="mp__tile-sub" style={{ color: c.muted }}>Administration af ferie og fravær</span>
                     </a>
+
+                    {isSystemOwner && (
+                        <Link to="/admin/brugere" className="mp__tile" style={tile}>
+                            <span style={{ color: c.primary }}><UserIcon size={52} /></span>
+                            <span className="mp__tile-title">Brugeradministration</span>
+                            <span className="mp__tile-sub" style={{ color: c.muted }}>Opret brugere og skift adgangskoder</span>
+                        </Link>
+                    )}
                 </main>
             </div>
 

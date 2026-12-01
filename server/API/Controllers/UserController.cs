@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using Infra.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service;
 
 namespace API.Controllers;
 
 [ApiController]
+[Authorize(Roles = Roles.SystemOwner)]
 [Route("api/users")]
 public class UserController(UserAccountService userAccountService) : ControllerBase
 {
@@ -18,17 +20,19 @@ public class UserController(UserAccountService userAccountService) : ControllerB
 
     public record CreateUserRequest(
         [Required] int EmployeeId,
-        [Required] string RoleName,
+        [Required, RegularExpression("^(Employee|Accountant|SystemOwner)$")] string RoleName,
         [Required, EmailAddress] string Email,
         [Required, MinLength(1)] string UserName,
         [Required, MinLength(8)] string Password);
 
     public record UpdateUserRequest(
         [Required] int EmployeeId,
-        [Required] string RoleName,
+        [Required, RegularExpression("^(Employee|Accountant|SystemOwner)$")] string RoleName,
         [Required, EmailAddress] string Email,
-        [Required, MinLength(1)] string UserName,
-        string Password);
+        [Required, MinLength(1)] string UserName);
+
+    public record ChangePasswordRequest(
+        [Required, MinLength(8)] string Password);
 
     [HttpGet]
     public async Task<ActionResult<List<UserResponse>>> GetAll()
@@ -59,7 +63,7 @@ public class UserController(UserAccountService userAccountService) : ControllerB
             request.Password);
 
         if (user is null)
-            return Conflict("Email or username is already in use.");
+            return Conflict("Email, username or role is already in use.");
 
         return CreatedAtAction(
             nameof(GetById),
@@ -77,8 +81,7 @@ public class UserController(UserAccountService userAccountService) : ControllerB
             request.EmployeeId,
             request.RoleName,
             request.Email,
-            request.UserName,
-            request.Password);
+            request.UserName);
 
         if (user is null)
         {
@@ -86,10 +89,26 @@ public class UserController(UserAccountService userAccountService) : ControllerB
             if (existingUser is null)
                 return NotFound();
 
-            return Conflict("Email or username is already in use.");
+            return Conflict("Email, username or role is already in use.");
         }
 
         return Ok(ToResponse(user));
+    }
+
+    [HttpPut("{id:int}/password")]
+    public async Task<IActionResult> ChangePassword(
+        int id,
+        ChangePasswordRequest request)
+    {
+        var changed = await userAccountService.ChangePasswordAsync(id, request.Password);
+        if (changed)
+            return NoContent();
+
+        var user = await userAccountService.GetByIdAsync(id);
+        if (user is null)
+            return NotFound();
+
+        return BadRequest("Only the Accountant and SystemOwner passwords can be changed here.");
     }
 
     [HttpDelete("{id:int}")]
@@ -97,10 +116,14 @@ public class UserController(UserAccountService userAccountService) : ControllerB
     {
         var deleted = await userAccountService.DeleteAsync(id);
 
-        if (!deleted)
+        if (deleted)
+            return NoContent();
+
+        var user = await userAccountService.GetByIdAsync(id);
+        if (user is null)
             return NotFound();
 
-        return NoContent();
+        return Conflict("The only SystemOwner account cannot be deleted.");
     }
 
     private static UserResponse ToResponse(UserAccount user)

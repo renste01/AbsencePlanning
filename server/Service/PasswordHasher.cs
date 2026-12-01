@@ -20,20 +20,20 @@ public sealed class PasswordHasher
 
     public bool Verify(string password, string stored) //used since hashing is one way, this just checks if the password matches the stored hashed password
     {
-        var parts = stored.Split('.', 3); //splits the stored hash in 3
-        if (parts.Length != 3 || !int.TryParse(parts[0], out var iterations))
+        var parts = stored.Split('-', 2);
+        if (parts.Length != 2)
             return false;
         
-        //AI helped with the suggestion of using TryFromBase64
-        //Suggestion came because password hashing not working is not crash worthy
-        var eSalt = new byte[SaltSize];
-        var eHash = new byte[HashSize];
+        if (parts[0].Length != HashSize * 2 || !parts[0].All(Uri.IsHexDigit))
+            return false;
 
-        if (!Convert.TryFromBase64String(parts[0], eSalt, out var saltLen) || saltLen != SaltSize) return false;
-        if (!Convert.TryFromBase64String(parts[2], eHash, out var hashLen) || hashLen != HashSize) return false;
+        if (parts[1].Length != SaltSize * 2 || !parts[1].All(Uri.IsHexDigit))
+            return false;
 
-        var actual = Rfc2898DeriveBytes.Pbkdf2(password, eSalt, iterations, Algorithm, HashSize);
-        return CryptographicOperations.FixedTimeEquals(actual, eHash);
+        var expectedHash = Convert.FromHexString(parts[0]);
+        var salt = Convert.FromHexString(parts[1]);
+        var actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, Algorithm, HashSize);
+        return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
     }
     
 }

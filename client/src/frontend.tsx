@@ -8,48 +8,31 @@
 
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LogIn } from "./Pages/LogInPage.tsx";
 import { MainPage } from "./Pages/MainPage.tsx";
-import { RegisterPage } from "./Pages/RegisterPage.tsx";
 import { RequestVacationPage } from "./Pages/RequestVacationPage.tsx";
 import { VacationBalancePage } from "./Pages/VacationBalancePage.tsx";
-import { login, register } from "./auth.ts";
+import { UserManagementPage } from "./Pages/UserManagementPage.tsx";
+import { login } from "./auth.ts";
 import { ApproveRequestsPage } from "./Pages/ApproveRequestsPage.tsx";
 import { CalendarPage } from "./Pages/CalendarPage.tsx";
 
 function Root() {
-
-    //change this back to usestate(false) later
     const [loggedIn, setLoggedIn] = useState(
         () => localStorage.getItem("absencePlanning_token") !== null
     );
-    const [showRegister, setShowRegister] = useState(false);
+    const isSystemOwner = localStorage.getItem("absencePlanning_role") === "SystemOwner";
 
     async function handleLogin(username: string, password: string) {
         await login(username, password);
         setLoggedIn(true);
     }
 
-    async function handleRegister(firstName: string, lastName: string, email: string, username: string, password: string) {
-        await register(firstName, lastName, email, username, password);
-        setLoggedIn(true);
-    }
-
     if (!loggedIn) {
-        if (showRegister) {
-            return (
-                <RegisterPage
-                    onRegister={handleRegister}
-                    onSwitchToLogin={() => setShowRegister(false)}
-                />
-            );
-        }
-
         return (
             <LogIn
                 onLogin={handleLogin}
-                onSwitchToRegister={() => setShowRegister(true)}
             />
         );
     }
@@ -62,6 +45,10 @@ function Root() {
                 <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
                 <Route path="/feriesaldo" element={<VacationBalancePage />} />
                 <Route path="/kalender" element={<CalendarPage />} />
+                <Route
+                    path="/admin/brugere"
+                    element={isSystemOwner ? <UserManagementPage /> : <Navigate to="/" replace />}
+                />
             </Routes>
         </BrowserRouter>
     );
