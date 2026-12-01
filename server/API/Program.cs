@@ -13,6 +13,8 @@ builder.Services.AddScoped<VacationBalanceRepository>();
 builder.Services.AddScoped<VacationBalanceService>();
 builder.Services.AddScoped<VacationRequestRepository>();
 builder.Services.AddScoped<VacationRequestService>();
+builder.Services.AddScoped<ApprovalRepository>();
+builder.Services.AddScoped<ApprovalService>();
 
 var app = builder.Build();
 
@@ -24,5 +26,6 @@ app.MapGet("/api/calendar", async (DateOnly fromDate, DateOnly toDate, CalendarR
 
 app.MapVacationBalanceEndpoints();
 app.MapVacationRequestEndpoints();
+app.MapApprovalEndpoints();
 
 app.Run();
