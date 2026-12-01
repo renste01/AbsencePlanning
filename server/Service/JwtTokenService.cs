@@ -28,11 +28,6 @@ public class JwtTokenService(IConfiguration configuration)
             new(ClaimTypes.Role, user.RoleName)
         };
 
-        if (user.RoleName == "Admin")
-        {
-            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
-        }
-
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
