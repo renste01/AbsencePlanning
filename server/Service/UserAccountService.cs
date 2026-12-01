@@ -2,6 +2,7 @@ using Infra;
 using Infra.Entities;
 using LinqToDB;
 using LinqToDB.Async;
+using Npgsql;
 
 namespace Service;
 
@@ -31,12 +32,20 @@ public class UserAccountService(DatabaseConnection db)
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var normalizedUserName = userName.Trim().ToLowerInvariant();
 
+        if (!IsValidRole(roleName))
+            return null;
+
         IQueryable<UserAccount> users = _db.UserAccounts;
 
         if (await users.AnyAsync(u => u.Email == normalizedEmail))
             return null;
 
         if (await users.AnyAsync(u => u.UserName == normalizedUserName))
+            return null;
+
+        // Only one Accountant and one SystemOwner are allowed.
+        if (IsSingletonRole(roleName) &&
+            await users.AnyAsync(u => u.RoleName == roleName))
             return null;
 
         var hasher = new PasswordHasher();
@@ -49,7 +58,16 @@ public class UserAccountService(DatabaseConnection db)
             PasswordHash = hasher.Hash(password)
         };
 
-        user.UserAccountId = await _db.InsertWithInt32IdentityAsync(user);
+        try
+        {
+            user.UserAccountId = await _db.InsertWithInt32IdentityAsync(user);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            // THis protects against two registrations happening at the same time
+            return null;
+        }
+
         return user;
     }
 
@@ -58,11 +76,13 @@ public class UserAccountService(DatabaseConnection db)
         int employeeId,
         string roleName,
         string email,
-        string userName,
-        string password)
+        string userName)
     {
         var user = await GetByIdAsync(id);
         if (user is null)
+            return null;
+
+        if (!IsValidRole(roleName))
             return null;
 
         var normalizedEmail = email.Trim().ToLowerInvariant();
@@ -80,37 +100,90 @@ public class UserAccountService(DatabaseConnection db)
             u.UserName == normalizedUserName))
             return null;
 
+        if (IsSingletonRole(roleName) &&
+            await users.AnyAsync(u =>
+                u.UserAccountId != id &&
+                u.RoleName == roleName))
+            return null;
+
+        // Makes sure you can't delete last systemOwner account
+        if (user.RoleName == Roles.SystemOwner &&
+            roleName != Roles.SystemOwner &&
+            !await users.AnyAsync(u =>
+                u.UserAccountId != id &&
+                u.RoleName == Roles.SystemOwner))
+            return null;
+
         user.EmployeeId = employeeId;
         user.RoleName = roleName;
         user.Email = normalizedEmail;
         user.UserName = normalizedUserName;
 
-        if (!string.IsNullOrWhiteSpace(password))
+        try
         {
-            var hasher = new PasswordHasher();
-            user.PasswordHash = hasher.Hash(password);
+            await _db.UserAccounts
+                .Where(u => u.UserAccountId == id)
+                .UpdateAsync(u => new UserAccount
+                {
+                    EmployeeId = user.EmployeeId,
+                    RoleName = user.RoleName,
+                    Email = user.Email,
+                    UserName = user.UserName
+                });
         }
-
-        await _db.UserAccounts
-            .Where(u => u.UserAccountId == id)
-            .UpdateAsync(u => new UserAccount
-            {
-                EmployeeId = user.EmployeeId,
-                RoleName = user.RoleName,
-                Email = user.Email,
-                UserName = user.UserName,
-                PasswordHash = user.PasswordHash
-            });
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return null;
+        }
 
         return user;
     }
 
+    public async Task<bool> ChangePasswordAsync(int id, string password)
+    {
+        var user = await GetByIdAsync(id);
+        // Password changes is only for systemOwner
+        if (user is null || !IsSingletonRole(user.RoleName))
+            return false;
+
+        user.PasswordHash = new PasswordHasher().Hash(password);
+        await _db.UserAccounts
+            .Where(u => u.UserAccountId == id)
+            .UpdateAsync(u => new UserAccount
+            {
+                PasswordHash = user.PasswordHash
+            });
+
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(int id)
     {
+        var user = await GetByIdAsync(id);
+        if (user is null)
+            return false;
+
+        // Keeps at least one SystemOwner account
+        if (user.RoleName == Roles.SystemOwner &&
+            !await _db.UserAccounts.AnyAsync(u =>
+                u.UserAccountId != id &&
+                u.RoleName == Roles.SystemOwner))
+            return false;
+
         var deletedRows = await _db.UserAccounts
             .Where(u => u.UserAccountId == id)
             .DeleteAsync();
 
         return deletedRows > 0;
+    }
+
+    private static bool IsValidRole(string roleName)
+    {
+        return roleName is Roles.Employee or Roles.Accountant or Roles.SystemOwner;
+    }
+
+    private static bool IsSingletonRole(string roleName)
+    {
+        return roleName is Roles.Accountant or Roles.SystemOwner;
     }
 }
