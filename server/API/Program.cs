@@ -1,3 +1,4 @@
+
 using API.Endpoints;
 using Infra;
 using Service;
@@ -13,15 +14,23 @@ var cs = builder.Configuration.GetConnectionString("DefaultConnection")
 
 builder.Services.AddScoped(_ => new DatabaseConnection(cs));
 builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddScoped<CalendarRepository>();
 builder.Services.AddScoped<VacationBalanceRepository>();
 builder.Services.AddScoped<VacationBalanceService>();
 builder.Services.AddScoped<VacationRequestRepository>();
 builder.Services.AddScoped<VacationRequestService>();
+
+// Approval services
+builder.Services.AddScoped<ApprovalRepository>();
+builder.Services.AddScoped<ApprovalService>();
+
+// Notification and authentication services
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<Authservice>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<UserAccountService>();
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApiDocument();
 
@@ -40,7 +49,8 @@ builder.Services
             ValidateAudience = true,
             ValidAudience = jwtSection["Audience"] ?? "AbsencePlanning",
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSecret)),
             ValidateLifetime = true
         };
     });
@@ -59,19 +69,24 @@ var app = builder.Build();
 
 app.UseOpenApi();
 app.UseSwaggerUi();
+
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet("/db-test", (DatabaseConnection db) => $"Forbindelse OK. Employees: {db.Employees.Count()}");
+app.MapGet("/db-test", (DatabaseConnection db) =>
+    $"Forbindelse OK. Employees: {db.Employees.Count()}");
 
-app.MapGet("/api/calendar", async (DateOnly fromDate, DateOnly toDate, CalendarRepository repo) =>
+app.MapGet("/api/calendar", async (
+    DateOnly fromDate,
+    DateOnly toDate,
+    CalendarRepository repo) =>
     await repo.GetEventsAsync(fromDate, toDate));
 
 app.MapVacationBalanceEndpoints();
 app.MapVacationRequestEndpoints();
+app.MapApprovalEndpoints();
 
-app.Run();
 app.Run();
