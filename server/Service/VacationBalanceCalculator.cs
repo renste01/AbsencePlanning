@@ -226,28 +226,36 @@ public static class VacationBalanceCalculator
         return total;
     }
 
-    private static decimal MonthlyAccrualHours(
-        string type,
-        DateOnly month,
-        IReadOnlyList<HolidayRule> rules,
-        IReadOnlyList<EmployeeSchedule> schedules)
+    public static HolidayRule? ActiveRule(string type, DateOnly date, IReadOnlyList<HolidayRule> rules)
     {
-        var rule = rules
-            .Where(r => r.HolidayType == type && r.ValidFrom <= month && (r.ValidTo == null || r.ValidTo >= month))
+        return rules
+            .Where(r => r.HolidayType == type && r.ValidFrom <= date && (r.ValidTo == null || r.ValidTo >= date))
             .OrderByDescending(r => r.ValidFrom)
             .FirstOrDefault();
+    }
 
-        if (rule is null) return 0m;
-
-        var weeklyHours = WeeklyHours(schedules, month);
-
+    public static decimal? HoursFromRule(HolidayRule rule, decimal weeklyHours)
+    {
         if (string.Equals(rule.AccrualUnit, DaysUnit, StringComparison.OrdinalIgnoreCase))
             return rule.AccrualAmount * weeklyHours / WorkingDaysPerWeek;
 
         if (string.Equals(rule.AccrualUnit, HoursUnit, StringComparison.OrdinalIgnoreCase))
             return rule.AccrualAmount * weeklyHours / FullTimeWeeklyHours;
 
-        return 0m;
+        return null;
+    }
+
+    private static decimal MonthlyAccrualHours(
+        string type,
+        DateOnly month,
+        IReadOnlyList<HolidayRule> rules,
+        IReadOnlyList<EmployeeSchedule> schedules)
+    {
+        var rule = ActiveRule(type, month, rules);
+
+        if (rule is null) return 0m;
+
+        return HoursFromRule(rule, WeeklyHours(schedules, month)) ?? 0m;
     }
 
     private static decimal Round(decimal value)
