@@ -3,6 +3,9 @@ using API.Endpoints;
 using Infra;
 using Service;
 using System.Text;
+using Infra.Entities;
+using LinqToDB.Async;
+using LinqToDB;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -66,6 +69,20 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Opretter den første SystemOwner, hvis der ikke findes nogen
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<DatabaseConnection>();
+    var authService = scope.ServiceProvider.GetRequiredService<Authservice>();
+    var password = app.Configuration["Seed:SystemOwnerPassword"];
+
+    if (!string.IsNullOrEmpty(password)
+        && !await db.UserAccounts.AnyAsync(u => u.RoleName == Roles.SystemOwner))
+    {
+        await authService.RegisterAsync("System", "Owner", "admin@example.com", password, "admin", Roles.SystemOwner);
+    }
+}
 
 app.UseOpenApi();
 app.UseSwaggerUi();
