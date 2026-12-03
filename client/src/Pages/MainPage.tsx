@@ -28,8 +28,14 @@ const CalIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><rect x=
 const CalPlusIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" /></Icon>;
 const ListIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></Icon>;
 const ClockIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
-const HelpIcon = (p: { size?: number }) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01" /></Icon>;
-const PlaneIcon = (p: { size?: number; stroke?: number }) => <Icon {...p}><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></Icon>;
+const LogOutIcon = (p: { size?: number }) => <Icon {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></Icon>;
+
+function logout() {
+    Object.keys(localStorage)
+        .filter((key) => key.startsWith("absencePlanning_"))
+        .forEach((key) => localStorage.removeItem(key));
+    window.location.href = "/";
+}
 
 
 type Notification = {
@@ -40,7 +46,7 @@ type Notification = {
     seen: boolean;
 };
 
-    
+
 export function MainPage() {
     // TODO: hent fra backend
     const company = "Din virksomhed";
@@ -49,25 +55,24 @@ export function MainPage() {
     const [collapsed, setCollapsed] = useState(false);
     // TODO: hent brugerens anmodninger fra backend
     const [requests] = useState<VacationRequest[]>([]);
-    const isSystemOwner = localStorage.getItem("absencePlanning_role") === "SystemOwner";
 
     const c = COLOURS;
     const tile = { background: c.surface, borderColor: c.border, color: c.text };
     const chip = { background: c.bg, borderColor: c.border, color: c.text };
 
-    
-        const [notifications, setNotifications] = useState<Notification[]>([]);
 
-        useEffect(() => {
-            const token = localStorage.getItem("absencePlanning_token");
+    const [notifications, setNotifications] = useState<Notification[]>([]);
 
-            fetch("/api/notifications", {
-                headers: { Authorization: `Bearer ${token}` },
-            })
-                .then((res) => (res.ok ? res.json() : []))
-                .then(setNotifications)
-                .catch(() => setNotifications([]));
-        }, []);
+    useEffect(() => {
+        const token = localStorage.getItem("absencePlanning_token");
+
+        fetch("/api/notifications", {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+            .then((res) => (res.ok ? res.json() : []))
+            .then(setNotifications)
+            .catch(() => setNotifications([]));
+    }, []);
 
     return (
         <div className="mp" style={{ background: c.bg, color: c.text }}>
@@ -84,7 +89,10 @@ export function MainPage() {
                     <a className="mp__sidelink" href="/ferie" style={{ background: c.accentSoft, color: c.accent }}><CalIcon size={18} /><span>Ferie</span></a>
                     <a className="mp__sidelink" href="/feriesaldo" style={{ color: c.text }}><ClockIcon size={18} /><span>Feriesaldo</span></a>
                 </div>
-                <a className="mp__sidelink" href="/hjaelp" style={{ color: c.text }}><HelpIcon size={18} /><span>Hjælp</span></a>
+                <button type="button" className="mp__sidelink" onClick={logout}
+                        style={{ color: c.text, background: "transparent", border: 0, font: "inherit", cursor: "pointer", width: "100%", textAlign: "left" }}>
+                    <LogOutIcon size={18} /><span>Log ud</span>
+                </button>
             </aside>
 
             <div className="mp__content">
@@ -149,20 +157,6 @@ export function MainPage() {
                         <span className="mp__tile-title">Fælles kalender</span>
                         <span className="mp__tile-sub" style={{ color: c.muted }}>Se hvem der har ferie og fravær</span>
                     </Link>
-
-                    <a href="/ferie" className="mp__tile" style={tile}>
-                        <span style={{ color: c.primary }}><PlaneIcon size={52} stroke={0.9} /></span>
-                        <span className="mp__tile-title">Ferie og fravær</span>
-                        <span className="mp__tile-sub" style={{ color: c.muted }}>Administration af ferie og fravær</span>
-                    </a>
-
-                    {isSystemOwner && (
-                        <Link to="/admin/brugere" className="mp__tile" style={tile}>
-                            <span style={{ color: c.primary }}><UserIcon size={52} /></span>
-                            <span className="mp__tile-title">Brugeradministration</span>
-                            <span className="mp__tile-sub" style={{ color: c.muted }}>Opret brugere og skift adgangskoder</span>
-                        </Link>
-                    )}
                 </main>
             </div>
 

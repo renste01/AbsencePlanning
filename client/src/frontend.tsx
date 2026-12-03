@@ -1,4 +1,3 @@
-
 /**
  * This file is the entry point for the React app, it sets up the root
  * element and renders the App component to the DOM.
@@ -11,18 +10,54 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LogIn } from "./Pages/LogInPage.tsx";
 import { MainPage } from "./Pages/MainPage.tsx";
+import { AccountantHomePage } from "./Pages/AccountantHomePage.tsx";
+import { AdminHomePage } from "./Pages/AdminHomePage.tsx";
 import { RequestVacationPage } from "./Pages/RequestVacationPage.tsx";
 import { VacationBalancePage } from "./Pages/VacationBalancePage.tsx";
 import { UserManagementPage } from "./Pages/UserManagementPage.tsx";
-import { login } from "./auth.ts";
 import { ApproveRequestsPage } from "./Pages/ApproveRequestsPage.tsx";
 import { CalendarPage } from "./Pages/CalendarPage.tsx";
+import { login } from "./auth.ts";
+
+// Hver rolle har sin egen forside på "/" og sine egne undersider.
+function RoleRoutes({ role }: { role: string | null }) {
+    if (role === "SystemOwner") {
+        return (
+            <Routes>
+                <Route path="/" element={<AdminHomePage />} />
+                <Route path="/admin/brugere" element={<UserManagementPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        );
+    }
+
+    if (role === "Accountant") {
+        return (
+            <Routes>
+                <Route path="/" element={<AccountantHomePage />} />
+                <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
+                <Route path="/kalender" element={<CalendarPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        );
+    }
+
+    // Employee
+    return (
+        <Routes>
+            <Route path="/" element={<MainPage />} />
+            <Route path="/anmod-ferie" element={<RequestVacationPage />} />
+            <Route path="/feriesaldo" element={<VacationBalancePage />} />
+            <Route path="/kalender" element={<CalendarPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    );
+}
 
 function Root() {
     const [loggedIn, setLoggedIn] = useState(
         () => localStorage.getItem("absencePlanning_token") !== null
     );
-    const isSystemOwner = localStorage.getItem("absencePlanning_role") === "SystemOwner";
 
     async function handleLogin(username: string, password: string) {
         await login(username, password);
@@ -30,26 +65,12 @@ function Root() {
     }
 
     if (!loggedIn) {
-        return (
-            <LogIn
-                onLogin={handleLogin}
-            />
-        );
+        return <LogIn onLogin={handleLogin} />;
     }
 
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<MainPage />} />
-                <Route path="/anmod-ferie" element={<RequestVacationPage />} />
-                <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
-                <Route path="/feriesaldo" element={<VacationBalancePage />} />
-                <Route path="/kalender" element={<CalendarPage />} />
-                <Route
-                    path="/admin/brugere"
-                    element={isSystemOwner ? <UserManagementPage /> : <Navigate to="/" replace />}
-                />
-            </Routes>
+            <RoleRoutes role={localStorage.getItem("absencePlanning_role")} />
         </BrowserRouter>
     );
 }
