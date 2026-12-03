@@ -80,7 +80,7 @@ using (var scope = app.Services.CreateScope())
     if (!string.IsNullOrEmpty(password)
         && !await db.UserAccounts.AnyAsync(u => u.RoleName == Roles.SystemOwner))
     {
-        await authService.RegisterAsync("System", "Owner", "admin@example.com", password, "admin", Roles.SystemOwner);
+        await authService.RegisterAsync("System", "Owner", "admin@example.com", password, "admin123", Roles.SystemOwner);
     }
 }
 

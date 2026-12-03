@@ -10,6 +10,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { LogIn } from "./Pages/LogInPage.tsx";
 import { MainPage } from "./Pages/MainPage.tsx";
+import { AccountantHomePage } from "./Pages/AccountantHomePage.tsx";
+import { AdminHomePage } from "./Pages/AdminHomePage.tsx";
 import { RequestVacationPage } from "./Pages/RequestVacationPage.tsx";
 import { VacationBalancePage } from "./Pages/VacationBalancePage.tsx";
 import { UserManagementPage } from "./Pages/UserManagementPage.tsx";
@@ -17,12 +19,13 @@ import { ApproveRequestsPage } from "./Pages/ApproveRequestsPage.tsx";
 import { CalendarPage } from "./Pages/CalendarPage.tsx";
 import { login } from "./auth.ts";
 
-// Hver rolle har sit eget sæt sider. "/" er rollens forside.
+// Hver rolle har sin egen forside på "/" og sine egne undersider.
 function RoleRoutes({ role }: { role: string | null }) {
     if (role === "SystemOwner") {
         return (
             <Routes>
-                <Route path="/" element={<UserManagementPage />} />
+                <Route path="/" element={<AdminHomePage />} />
+                <Route path="/admin/brugere" element={<UserManagementPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         );
@@ -31,7 +34,8 @@ function RoleRoutes({ role }: { role: string | null }) {
     if (role === "Accountant") {
         return (
             <Routes>
-                <Route path="/" element={<ApproveRequestsPage />} />
+                <Route path="/" element={<AccountantHomePage />} />
+                <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
                 <Route path="/kalender" element={<CalendarPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
