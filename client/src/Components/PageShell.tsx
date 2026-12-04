@@ -1,4 +1,4 @@
-﻿import { useState, type ReactNode } from "react";
+﻿import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { BE_COLOURS as COLOURS } from "@/Colours.tsx";
 import "../index.css";
@@ -39,6 +39,14 @@ function logout() {
     window.location.href = "/";
 }
 
+type Notification = {
+    notificationId: number;
+    content: string;
+    type: string;
+    createdAt: string;
+    seen: boolean;
+};
+
 export function PageShell({ title, subtitle, intro, activeNav = "ferie", children }: PageShellProps) {
     const company = "Din virksomhed";
     const [collapsed, setCollapsed] = useState(false);
@@ -48,6 +56,19 @@ export function PageShell({ title, subtitle, intro, activeNav = "ferie", childre
 
     const c = COLOURS;
     const chip = { background: c.bg, borderColor: c.border, color: c.text };
+
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+
+    useEffect(() => {
+        const token = localStorage.getItem("absencePlanning_token");
+
+        fetch("/api/notifications", {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+            .then((res) => (res.ok ? res.json() : []))
+            .then(setNotifications)
+            .catch(() => setNotifications([]));
+    }, []);
 
     // Hver rolle har sit eget menupunkter
     const items: NavItem[] =
@@ -118,7 +139,16 @@ export function PageShell({ title, subtitle, intro, activeNav = "ferie", childre
                         )}
                     </nav>
                     <div className="mp__right">
-                        <button type="button" className="mp__chip" style={chip}>Notifikationer</button>
+                        <details className="mp__dd" style={chip}>
+                            <summary aria-label="Notifikationer">🔔</summary>
+                            <div style={{ background: c.surface, borderColor: c.border, color: c.text }}>
+                                {notifications.length === 0 ? (
+                                    <p>Ingen notifikationer</p>
+                                ) : (
+                                    notifications.map((n) => <p key={n.notificationId}>{n.content}</p>)
+                                )}
+                            </div>
+                        </details>
                         <span className="mp__chip" style={chip}>{company}</span>
                     </div>
                 </header>
