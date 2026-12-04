@@ -1,4 +1,4 @@
-
+using API.BackgroundServices;
 using API.Endpoints;
 using Infra;
 using Service;
@@ -30,6 +30,12 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<Authservice>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<UserAccountService>();
+
+builder.Services.AddScoped<AccrualRepository>();
+builder.Services.AddScoped<AccrualService>();
+
+if (!bool.TryParse(builder.Configuration["Accrual:AutoRun"], out var accrualAutoRun) || accrualAutoRun)
+    builder.Services.AddHostedService<AccrualHostedService>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApiDocument();
