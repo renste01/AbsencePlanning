@@ -1,4 +1,3 @@
-
 /**
  * This file is the entry point for the React app, it sets up the root
  * element and renders the App component to the DOM.
@@ -17,6 +16,7 @@ import { UserManagementPage } from "./Pages/UserManagementPage.tsx";
 import { login } from "./auth.ts";
 import { ApproveRequestsPage } from "./Pages/ApproveRequestsPage.tsx";
 import { CalendarPage } from "./Pages/CalendarPage.tsx";
+import { AccrualPage } from "./Pages/AccrualPage.tsx";
 
 function Root() {
     const [loggedIn, setLoggedIn] = useState(
@@ -45,6 +45,7 @@ function Root() {
                 <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
                 <Route path="/feriesaldo" element={<VacationBalancePage />} />
                 <Route path="/kalender" element={<CalendarPage />} />
+                <Route path="/optjening" element={<AccrualPage />} />
                 <Route
                     path="/admin/brugere"
                     element={isSystemOwner ? <UserManagementPage /> : <Navigate to="/" replace />}
