@@ -55,4 +55,25 @@ The accrual implementation calculates monthly hours based on the employee's empl
 - Week 6, using the calendar year.
 
 The API includes a preview operation and a run operation. The planner identifies already-credited periods to avoid crediting the same employee/account twice.
- 
+
+## Architecture and technology
+
+## Roles and authorization
+
+## Current project state
+
+## Deployment
+
+## Getting started
+
+## Configuration
+
+## Testing strategy
+
+## Project progression
+
+## Sustainability
+
+## Further work
+
+## AI disclosure
