@@ -26,6 +26,15 @@ public class ApprovalRepository(DatabaseConnection db)
             select new CancellationWithRequest { Cancellation = c, Request = r }).FirstOrDefaultAsync();
     }
 
+    //gets the useraccount by using the employeeid
+    public async Task<UserAccount?> GetAccountByEmployeeIdAsync(int employeeId)
+    {
+        return await db.GetTable<UserAccount>()
+            .Where(a => a.EmployeeId == employeeId)
+            .OrderBy(a => a.RoleName == Roles.Employee ? 0 : 1)
+            .FirstOrDefaultAsync();
+    }
+    
     public async Task<VacationTransferRequest?> GetTransferAsync(int id)
     {
         return await db.GetTable<VacationTransferRequest>()

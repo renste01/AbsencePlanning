@@ -8,7 +8,8 @@ public class ApprovalService(
     ApprovalRepository approvals,
     VacationRequestRepository requests,
     VacationBalanceRepository balances,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    NotificationService notifications)
 {
     public const int ListLimit = 200;
     public const int MaxReasonLength = 500;
@@ -24,7 +25,8 @@ public class ApprovalService(
     {
         return DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
     }
-
+    
+    
     public async Task<ApprovalResult<List<ApprovalItemDto>>> GetItemsAsync(
         int accountantUserAccountId, string view, string? kind)
     {
@@ -217,6 +219,20 @@ public class ApprovalService(
             var decided = await approvals.DecideVacationRequestAsync(
                 id, RequestStatuses.Approved, accountantUserAccountId, now, null);
 
+            if (decided)
+            {
+                // Notify the employee their vacation request was approved
+                var userAccountId = await UserAccountIdForEmployeeAsync(request.EmployeeId);
+                if (userAccountId is not null)
+                {
+                    await notifications.CreateAsync(
+                        userAccountId.Value,
+                        NotificationTypes.VacationDecision,
+                        "Din ferieanmodning er blevet godkendt.");
+                }
+            }
+            
+            
             return decided ? Done(kind, id, RequestStatuses.Approved, now) : AlreadyProcessed();
         }
 
@@ -280,6 +296,19 @@ public class ApprovalService(
             var decided = await approvals.DecideVacationRequestAsync(
                 id, RequestStatuses.Rejected, accountantUserAccountId, now, trimmed);
 
+            if (decided)
+            {
+                // Notify the employee their vacation request was denied, including the given reason
+                var userAccountId = await UserAccountIdForEmployeeAsync(request.EmployeeId);
+                if (userAccountId is not null)
+                {
+                    await notifications.CreateAsync(
+                        userAccountId.Value,
+                        NotificationTypes.VacationDecision,
+                        $"Din ferieanmodning er blevet afvist: {trimmed}");
+                }
+            }
+            
             return decided ? Done(kind, id, RequestStatuses.Rejected, now) : AlreadyProcessed();
         }
 
@@ -326,6 +355,13 @@ public class ApprovalService(
             Schedules = await balances.GetSchedulesAsync(employeeId),
             Reserved = await requests.GetReservedDaysAsync(employeeId, today)
         };
+    }
+    
+    //helper to get the useraccount for the employee
+    private async Task<int?> UserAccountIdForEmployeeAsync(int employeeId)
+    {
+        var account = await approvals.GetAccountByEmployeeIdAsync(employeeId);
+        return account?.UserAccountId;
     }
 
     private async Task<int> AbsentColleaguesAsync(int employeeId, DateOnly start, DateOnly end)

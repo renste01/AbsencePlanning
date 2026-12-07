@@ -6,9 +6,13 @@ using LinqToDB.Async;
 
 namespace Service;
 
-public class NotificationService(DatabaseConnection db)
+
+
+public class NotificationService(DatabaseConnection db, TimeProvider timeProvider)
 {
     private readonly DatabaseConnection _db = db;
+    
+    
 
     //this is for when the notification gets created
     public async Task CreateAsync(int userId, string type, string content)
@@ -59,6 +63,27 @@ public class NotificationService(DatabaseConnection db)
             .Where(n => n.UserAccountId == userId && !n.Seen)
             .Set(n => n.Seen, true)
             .UpdateAsync();
+    }
+    
+    //creates a deadline warning if the time of year is correct
+    public async Task CreateDeadlineWarningIfDueAsync(int userId)
+    {
+        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var deadline = new DateOnly(today.Year, 12, 5);
+
+        if (today < deadline) return;
+
+        var alreadyWarned = await _db.Notifications.AnyAsync(n =>
+            n.UserAccountId == userId
+            && n.Type == NotificationTypes.DeadlineWarning
+            && n.CreatedAt.Year == today.Year);
+
+        if (alreadyWarned) return;
+
+        await CreateAsync(
+            userId,
+            NotificationTypes.DeadlineWarning,
+            "Der er en måned til fristen for registrering.");
     }
     
 }

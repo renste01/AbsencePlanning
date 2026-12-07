@@ -23,6 +23,9 @@ public class NotificationController(NotificationService notificationService) : C
     public async Task<ActionResult<List<NotificationDto>>> GetMine([FromQuery] bool onlyUnseen = false)
     {
         if (GetUserId() is not int userId) return Unauthorized();
+        
+        //waits for the deadline notification
+        await notificationService.CreateDeadlineWarningIfDueAsync(userId);
 
         return Ok(await notificationService.GetForUserAsync(userId, onlyUnseen));
     }
