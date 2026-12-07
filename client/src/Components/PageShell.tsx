@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { BE_COLOURS as COLOURS } from "@/Colours.tsx";
 import "../index.css";
