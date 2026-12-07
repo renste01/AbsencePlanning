@@ -1,0 +1,1 @@
+AbsencePlanning is a web-based absence and vacation planning system. It provides employees with tools to request vacation and follow their balances, while accountants review absence requests and SystemOwners manage user accounts and monthly accrual runs.
