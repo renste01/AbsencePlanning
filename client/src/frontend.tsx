@@ -8,6 +8,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+
 import { LogIn } from "./Pages/LogInPage.tsx";
 import { MainPage } from "./Pages/MainPage.tsx";
 import { AccountantHomePage } from "./Pages/AccountantHomePage.tsx";
@@ -36,7 +37,10 @@ function RoleRoutes({ role }: { role: string | null }) {
         return (
             <Routes>
                 <Route path="/" element={<AccountantHomePage />} />
-                <Route path="/godkend-anmodninger" element={<ApproveRequestsPage />} />
+                <Route
+                    path="/godkend-anmodninger"
+                    element={<ApproveRequestsPage />}
+                />
                 <Route path="/kalender" element={<CalendarPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -49,8 +53,8 @@ function RoleRoutes({ role }: { role: string | null }) {
             <Route path="/" element={<MainPage />} />
             <Route path="/anmod-ferie" element={<RequestVacationPage />} />
             <Route path="/feriesaldo" element={<VacationBalancePage />} />
-            <Route path="/kalender" element={<CalendarPage />} />
             <Route path="/optjening" element={<AccrualPage />} />
+            <Route path="/kalender" element={<CalendarPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     );
@@ -72,7 +76,9 @@ function Root() {
 
     return (
         <BrowserRouter>
-            <RoleRoutes role={localStorage.getItem("absencePlanning_role")} />
+            <RoleRoutes
+                role={localStorage.getItem("absencePlanning_role")}
+            />
         </BrowserRouter>
     );
 }
