@@ -1,215 +1,62 @@
-﻿import { useState, type ReactNode } from "react";
+﻿import { useEffect, useState, type ReactNode } from "react";
 import { BE_COLOURS as COLOURS } from "@/Colours.tsx";
 import { PageShell } from "@/Components/PageShell.tsx";
 import "../index.css";
 
-type Account = "weeks1to5" | "week6";
-type RequestType = "ferie" | "annullering" | "overforsel";
-type Status = "afventer" | "godkendt" | "afvist";
-type View = "afventer" | "behandlede";
+type Kind = "vacation" | "cancellation" | "transfer";
+type ViewMode = "pending" | "processed";
 
-type VacationRequest = {
-    id: string;
-    employee: string;
-    email: string;
-    type: RequestType;
-    account: Account;
-    from: string | null;
-    to: string | null;
+type WarningDto = {
+    code: string;
+    message: string;
+    blocking: boolean;
+};
+
+type ApprovalItem = {
+    kind: Kind;
+    id: number;
+    employeeId: number;
+    employeeName: string;
+    employeeEmail: string;
+    holidayType: string;
+    startDate: string | null;
+    endDate: string | null;
     days: number;
     hours: number;
-    balanceBefore: number;
-    submitted: string;
-    absentColleagues: number;
-    warnings: string[];
-    status: Status;
-    reason?: string;
-    decidedOn?: string;
+    balanceBeforeHours: number | null;
+    balanceAfterHours: number | null;
+    absentColleagues: number | null;
+    submittedAt: string;
+    status: string;
+    rejectionReason: string | null;
+    processedAt: string | null;
+    warnings: WarningDto[];
 };
 
-const ACCOUNT_LABELS: Record<Account, string> = {
-    weeks1to5: "Uge 1-5 (Ferieloven)",
-    week6: "6. ferieuge (KL-aftalen)",
+const ACCOUNT_LABELS: Record<string, string> = {
+    Weeks1to5: "Uge 1-5 (Ferieloven)",
+    Week6: "6. ferieuge (KL-aftalen)",
 };
 
-const TYPE_LABELS: Record<RequestType, string> = {
-    ferie: "Ferieanmodning",
-    annullering: "Annullering af ferie",
-    overforsel: "Overførsel af ferie",
+const KIND_LABELS: Record<Kind, string> = {
+    vacation: "Ferieanmodning",
+    cancellation: "Annullering af ferie",
+    transfer: "Overførsel af ferie",
 };
 
-const STATUS_LABELS: Record<Status, string> = {
-    afventer: "Afventer",
-    godkendt: "Godkendt",
-    afvist: "Afvist",
+const STATUS_LABELS: Record<string, string> = {
+    Pending: "Afventer",
+    Approved: "Godkendt",
+    Rejected: "Afvist",
+    CancellationRequested: "Afventer annullering",
+    Cancelled: "Annulleret",
 };
 
-const INITIAL_REQUESTS: VacationRequest[] = [
-    {
-        id: "3f9c2a1e-6b1d-4c1e-9a52-1d7f0e6b8a01",
-        employee: "Mette Hansen",
-        email: "mette.hansen@businessesbjerg.com",
-        type: "ferie",
-        account: "weeks1to5",
-        from: "2027-02-15",
-        to: "2027-02-19",
-        days: 5,
-        hours: 37,
-        balanceBefore: 118.5,
-        submitted: "2026-11-12",
-        absentColleagues: 1,
-        warnings: [],
-        status: "afventer",
-    },
-    {
-        id: "8a4d7b20-2c93-4f8a-b3e1-5c9a47d2e602",
-        employee: "Jonas Pedersen",
-        email: "jonas.pedersen@businessesbjerg.com",
-        type: "ferie",
-        account: "weeks1to5",
-        from: "2027-07-05",
-        to: "2027-07-23",
-        days: 15,
-        hours: 111,
-        balanceBefore: 140.25,
-        submitted: "2026-11-18",
-        absentColleagues: 3,
-        warnings: [],
-        status: "afventer",
-    },
-    {
-        id: "b17e5c93-90a4-4d6b-8f0c-72e3a1d49b03",
-        employee: "Sofie Nielsen",
-        email: "sofie.nielsen@businessesbjerg.com",
-        type: "ferie",
-        account: "week6",
-        from: "2027-06-14",
-        to: "2027-06-16",
-        days: 3,
-        hours: 22.5,
-        balanceBefore: 37,
-        submitted: "2026-11-19",
-        absentColleagues: 2,
-        warnings: [],
-        status: "afventer",
-    },
-    {
-        id: "c52f8d14-e7b6-4a39-a1d0-9b4c63f05e04",
-        employee: "Lars Christensen",
-        email: "lars.christensen@businessesbjerg.com",
-        type: "ferie",
-        account: "weeks1to5",
-        from: "2026-12-07",
-        to: "2026-12-11",
-        days: 5,
-        hours: 37,
-        balanceBefore: 20,
-        submitted: "2026-11-19",
-        absentColleagues: 4,
-        warnings: ["Anmodet med mindre end 1 måneds varsel."],
-        status: "afventer",
-    },
-    {
-        id: "d96a3e57-14c8-4b2f-85e9-0a7d1c82f405",
-        employee: "Anna Madsen",
-        email: "anna.madsen@businessesbjerg.com",
-        type: "annullering",
-        account: "weeks1to5",
-        from: "2027-03-01",
-        to: "2027-03-05",
-        days: 5,
-        hours: 37,
-        balanceBefore: 52,
-        submitted: "2026-11-10",
-        absentColleagues: 1,
-        warnings: [],
-        status: "afventer",
-    },
-    {
-        id: "e03b9c68-5d27-4e81-96a4-3f8b2d1c7a06",
-        employee: "Peter Olsen",
-        email: "peter.olsen@businessesbjerg.com",
-        type: "overforsel",
-        account: "weeks1to5",
-        from: null,
-        to: null,
-        days: 5,
-        hours: 37,
-        balanceBefore: 74,
-        submitted: "2026-11-05",
-        absentColleagues: 0,
-        warnings: ["Virksomheden tillader i øjeblikket ikke overførsel af ferie."],
-        status: "afventer",
-    },
-    {
-        id: "f14c0d79-6e38-4f92-a7b5-4e9c3a2d8b07",
-        employee: "Camilla Jensen",
-        email: "camilla.jensen@businessesbjerg.com",
-        type: "ferie",
-        account: "weeks1to5",
-        from: "2027-05-10",
-        to: "2027-05-14",
-        days: 5,
-        hours: 37,
-        balanceBefore: 96,
-        submitted: "2026-11-13",
-        absentColleagues: 1,
-        warnings: [],
-        status: "godkendt",
-        decidedOn: "2026-11-17",
-    },
-    {
-        id: "0a25e18a-7f49-4a03-b8c6-5fad4b3e9c08",
-        employee: "Henrik Larsen",
-        email: "henrik.larsen@businessesbjerg.com",
-        type: "ferie",
-        account: "weeks1to5",
-        from: "2027-07-12",
-        to: "2027-07-16",
-        days: 5,
-        hours: 37,
-        balanceBefore: 88.5,
-        submitted: "2026-11-11",
-        absentColleagues: 5,
-        warnings: [],
-        status: "afvist",
-        reason: "For mange kolleger er fraværende i perioden.",
-        decidedOn: "2026-11-16",
-    },
-];
-
-const MAX_DEBT_HOURS = 37;
-
-const toIso = (date: Date) => {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${date.getFullYear()}-${month}-${day}`;
-};
-
-const parseIso = (value: string) => {
-    const [year, month, day] = value.split("-").map(Number);
-    return new Date(year!, month! - 1, day!);
-};
-
-const fmtDate = (value: string) =>
-    parseIso(value).toLocaleDateString("da-DK", { day: "numeric", month: "short", year: "numeric" });
+const fmtDate = (iso: string) =>
+    new Date(iso).toLocaleDateString("da-DK", { day: "numeric", month: "short", year: "numeric" });
 
 const fmtHours = (hours: number) =>
     `${hours.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} t`;
-
-const balanceAfter = (request: VacationRequest) => {
-    if (request.type === "ferie") return request.balanceBefore - request.hours;
-    if (request.type === "annullering") return request.balanceBefore + request.hours;
-    return request.balanceBefore;
-};
-
-const warningsFor = (request: VacationRequest) => {
-    const messages = [...request.warnings];
-    if (request.type === "ferie" && balanceAfter(request) < -MAX_DEBT_HOURS) {
-        messages.push(`Overstiger det maksimale ferieunderskud på ${fmtHours(MAX_DEBT_HOURS)}.`);
-    }
-    return messages;
-};
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -220,64 +67,125 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
+async function authedFetch(url: string, options: RequestInit = {}) {
+    const token = localStorage.getItem("absencePlanning_token");
+    return fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...options.headers,
+        },
+    });
+}
+
 export function ApproveRequestsPage() {
-    const [requests, setRequests] = useState<VacationRequest[]>(INITIAL_REQUESTS);
-    const [typeFilter, setTypeFilter] = useState<"alle" | RequestType>("alle");
-    const [view, setView] = useState<View>("afventer");
-    const [rejectingId, setRejectingId] = useState<string | null>(null);
+    const accountantUserAccountId = Number(localStorage.getItem("absencePlanning_user_id"));
+
+    const [requests, setRequests] = useState<ApprovalItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [typeFilter, setTypeFilter] = useState<"alle" | Kind>("alle");
+    const [view, setView] = useState<ViewMode>("pending");
+    const [rejectingKey, setRejectingKey] = useState<string | null>(null);
     const [reason, setReason] = useState("");
     const [reasonMissing, setReasonMissing] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
 
     const c = COLOURS;
     const field = { background: c.surface, borderColor: c.border, color: c.text };
     const card = { background: c.surface, borderColor: c.border };
 
-    const pendingCount = requests.filter((request) => request.status === "afventer").length;
-    const processedCount = requests.length - pendingCount;
+    const key = (item: ApprovalItem) => `${item.kind}:${item.id}`;
 
-    const visible = requests
-        .filter((request) => (view === "afventer" ? request.status === "afventer" : request.status !== "afventer"))
-        .filter((request) => typeFilter === "alle" || request.type === typeFilter)
-        .sort((a, b) =>
-            view === "afventer"
-                ? a.submitted.localeCompare(b.submitted)
-                : (b.decidedOn ?? "").localeCompare(a.decidedOn ?? "")
-        );
+    const loadRequests = async (targetView: ViewMode) => {
+        setLoading(true);
+        setLoadError(null);
 
-    const decide = (id: string, status: Status, reasonText?: string) => {
-        setRequests((previous) =>
-            previous.map((request) =>
-                request.id === id ? { ...request, status, reason: reasonText, decidedOn: toIso(new Date()) } : request
-            )
-        );
-        setRejectingId(null);
-        setReason("");
-        setReasonMissing(false);
+        try {
+            const res = await authedFetch(
+                `/api/approvals?accountantUserAccountId=${accountantUserAccountId}&view=${targetView}`
+            );
+
+            if (!res.ok) throw new Error(await res.text());
+
+            const data = (await res.json()) as ApprovalItem[];
+            setRequests(data);
+        } catch (err) {
+            setLoadError(err instanceof Error ? err.message : "Kunne ikke hente anmodninger.");
+            setRequests([]);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const startReject = (id: string) => {
-        setRejectingId(id);
+    useEffect(() => {
+        loadRequests(view);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [view]);
+
+    const pendingCountLabel = view === "pending" ? requests.length : null;
+
+    const visible = requests
+        .filter((request) => typeFilter === "alle" || request.kind === typeFilter)
+        .sort((a, b) =>
+            view === "pending"
+                ? a.submittedAt.localeCompare(b.submittedAt)
+                : (b.processedAt ?? "").localeCompare(a.processedAt ?? "")
+        );
+
+    const decide = async (item: ApprovalItem, action: "approve" | "reject", reasonText?: string) => {
+        setActionError(null);
+
+        try {
+            const body =
+                action === "approve"
+                    ? { accountantUserAccountId }
+                    : { accountantUserAccountId, reason: reasonText };
+
+            const res = await authedFetch(`/api/approvals/${item.kind}/${item.id}/${action}`, {
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+
+            if (!res.ok) {
+                const bodyText = await res.text();
+                throw new Error(bodyText || "Handlingen kunne ikke gennemføres.");
+            }
+
+            setRejectingKey(null);
+            setReason("");
+            setReasonMissing(false);
+            await loadRequests(view);
+        } catch (err) {
+            setActionError(err instanceof Error ? err.message : "Handlingen kunne ikke gennemføres.");
+        }
+    };
+
+    const startReject = (item: ApprovalItem) => {
+        setRejectingKey(key(item));
         setReason("");
         setReasonMissing(false);
+        setActionError(null);
     };
 
     const cancelReject = () => {
-        setRejectingId(null);
+        setRejectingKey(null);
         setReason("");
         setReasonMissing(false);
     };
 
-    const confirmReject = (id: string) => {
+    const confirmReject = (item: ApprovalItem) => {
         if (reason.trim() === "") {
             setReasonMissing(true);
             return;
         }
-        decide(id, "afvist", reason.trim());
+        decide(item, "reject", reason.trim());
     };
 
-    const badgeStyle = (status: Status) => {
-        if (status === "godkendt") return { background: c.primary, color: c.surface };
-        if (status === "afvist") return { background: c.accent, color: c.surface };
+    const badgeStyle = (status: string) => {
+        if (status === "Approved" || status === "Cancelled") return { background: c.primary, color: c.surface };
+        if (status === "Rejected") return { background: c.accent, color: c.surface };
         return { background: c.accentSoft, color: c.accent };
     };
 
@@ -295,90 +203,115 @@ export function ApproveRequestsPage() {
                 <section className="mp__card mp__card--wide" style={card}>
                     <div className="mp__toolbar">
                         <div className="mp__tabs">
-                            <button type="button" className="mp__btn" style={tabStyle(view === "afventer")}
-                                    onClick={() => setView("afventer")}>
-                                Afventer ({pendingCount})
+                            <button type="button" className="mp__btn" style={tabStyle(view === "pending")}
+                                    onClick={() => setView("pending")}>
+                                Afventer{pendingCountLabel !== null ? ` (${pendingCountLabel})` : ""}
                             </button>
-                            <button type="button" className="mp__btn" style={tabStyle(view === "behandlede")}
-                                    onClick={() => setView("behandlede")}>
-                                Behandlede ({processedCount})
+                            <button type="button" className="mp__btn" style={tabStyle(view === "processed")}
+                                    onClick={() => setView("processed")}>
+                                Behandlede
                             </button>
                         </div>
 
                         <label className="mp__field">
                             Type
-                            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as "alle" | RequestType)}
+                            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as "alle" | Kind)}
                                     style={field}>
                                 <option value="alle">Alle typer</option>
-                                <option value="ferie">{TYPE_LABELS.ferie}</option>
-                                <option value="annullering">{TYPE_LABELS.annullering}</option>
-                                <option value="overforsel">{TYPE_LABELS.overforsel}</option>
+                                <option value="vacation">{KIND_LABELS.vacation}</option>
+                                <option value="cancellation">{KIND_LABELS.cancellation}</option>
+                                <option value="transfer">{KIND_LABELS.transfer}</option>
                             </select>
                         </label>
                     </div>
                 </section>
 
-                {visible.length === 0 && (
+                {actionError && (
+                    <section className="mp__card mp__card--wide" style={card}>
+                        <p role="alert" style={{ color: c.accent }}>{actionError}</p>
+                    </section>
+                )}
+
+                {loading && (
+                    <section className="mp__card mp__card--wide" style={card}>
+                        <p className="mp__note" style={{ color: c.muted }}>Henter anmodninger...</p>
+                    </section>
+                )}
+
+                {!loading && loadError && (
+                    <section className="mp__card mp__card--wide" style={card}>
+                        <p role="alert" style={{ color: c.accent }}>{loadError}</p>
+                    </section>
+                )}
+
+                {!loading && !loadError && visible.length === 0 && (
                     <section className="mp__card mp__card--wide" style={card}>
                         <p className="mp__note" style={{ color: c.muted }}>Ingen anmodninger at vise.</p>
                     </section>
                 )}
 
-                {visible.map((request) => {
-                    const after = balanceAfter(request);
-                    const warnings = warningsFor(request);
-                    const rejecting = rejectingId === request.id;
+                {!loading && !loadError && visible.map((request) => {
+                    const rejecting = rejectingKey === key(request);
+                    const isPending = request.status === "Pending" || request.status === "CancellationRequested";
 
                     return (
-                        <section key={request.id} className="mp__card" style={card}>
+                        <section key={key(request)} className="mp__card" style={card}>
                             <div className="mp__req-head">
                                 <div>
-                                    <h2>{request.employee}</h2>
-                                    <p className="mp__note" style={{ color: c.muted }}>{request.email}</p>
+                                    <h2>{request.employeeName}</h2>
+                                    <p className="mp__note" style={{ color: c.muted }}>{request.employeeEmail}</p>
                                 </div>
                                 <span className="mp__badge" style={badgeStyle(request.status)}>
-                                    {STATUS_LABELS[request.status]}
+                                    {STATUS_LABELS[request.status] ?? request.status}
                                 </span>
                             </div>
 
                             <div className="mp__totals">
-                                <Row label="Type">{TYPE_LABELS[request.type]}</Row>
-                                <Row label="Feriekonto">{ACCOUNT_LABELS[request.account]}</Row>
-                                {request.from && request.to && (
-                                    <Row label="Periode">{fmtDate(request.from)} – {fmtDate(request.to)}</Row>
+                                <Row label="Type">{KIND_LABELS[request.kind]}</Row>
+                                <Row label="Feriekonto">{ACCOUNT_LABELS[request.holidayType] ?? request.holidayType}</Row>
+                                {request.startDate && request.endDate && (
+                                    <Row label="Periode">{fmtDate(request.startDate)} – {fmtDate(request.endDate)}</Row>
                                 )}
                                 <Row label="Antal dage">{request.days}</Row>
                                 <Row label="Timer">{fmtHours(request.hours)}</Row>
-                                <Row label="Saldo nu">{fmtHours(request.balanceBefore)}</Row>
-                                <Row label="Saldo efter godkendelse">
-                                    <span style={{ color: after < 0 ? c.accent : c.text }}>{fmtHours(after)}</span>
-                                </Row>
-                                <Row label="Kolleger fraværende i perioden">{request.absentColleagues}</Row>
-                                <Row label="Indsendt">{fmtDate(request.submitted)}</Row>
+                                {request.balanceBeforeHours !== null && (
+                                    <Row label="Saldo nu">{fmtHours(request.balanceBeforeHours)}</Row>
+                                )}
+                                {request.balanceAfterHours !== null && (
+                                    <Row label="Saldo efter godkendelse">
+                                        <span style={{ color: request.balanceAfterHours < 0 ? c.accent : c.text }}>
+                                            {fmtHours(request.balanceAfterHours)}
+                                        </span>
+                                    </Row>
+                                )}
+                                {request.absentColleagues !== null && (
+                                    <Row label="Kolleger fraværende i perioden">{request.absentColleagues}</Row>
+                                )}
+                                <Row label="Indsendt">{fmtDate(request.submittedAt)}</Row>
                             </div>
 
-                            {warnings.length > 0 && (
+                            {request.warnings.length > 0 && (
                                 <ul className="mp__errors" role="alert">
-                                    {warnings.map((message) => (
-                                        <li key={message} style={{ color: c.accent }}>{message}</li>
+                                    {request.warnings.map((warning) => (
+                                        <li key={warning.code} style={{ color: c.accent }}>{warning.message}</li>
                                     ))}
                                 </ul>
                             )}
 
-                            {request.status === "afventer" && !rejecting && (
+                            {isPending && !rejecting && (
                                 <div className="mp__actions">
-                                    <button type="button" className="mp__btn" onClick={() => decide(request.id, "godkendt")}
+                                    <button type="button" className="mp__btn" onClick={() => decide(request, "approve")}
                                             style={{ background: c.primary, color: c.surface }}>
                                         Godkend
                                     </button>
-                                    <button type="button" className="mp__btn" onClick={() => startReject(request.id)}
+                                    <button type="button" className="mp__btn" onClick={() => startReject(request)}
                                             style={{ background: c.accentSoft, color: c.accent }}>
                                         Afvis
                                     </button>
                                 </div>
                             )}
 
-                            {request.status === "afventer" && rejecting && (
+                            {isPending && rejecting && (
                                 <>
                                     <label className="mp__field">
                                         Begrundelse for afvisning
@@ -391,7 +324,7 @@ export function ApproveRequestsPage() {
                                         </p>
                                     )}
                                     <div className="mp__actions">
-                                        <button type="button" className="mp__btn" onClick={() => confirmReject(request.id)}
+                                        <button type="button" className="mp__btn" onClick={() => confirmReject(request)}
                                                 style={{ background: c.accent, color: c.surface }}>
                                             Bekræft afvisning
                                         </button>
@@ -403,13 +336,14 @@ export function ApproveRequestsPage() {
                                 </>
                             )}
 
-                            {request.status !== "afventer" && (
+                            {!isPending && (
                                 <>
                                     <p className="mp__note" style={{ color: c.muted }}>
-                                        {STATUS_LABELS[request.status]} den {request.decidedOn ? fmtDate(request.decidedOn) : ""}
+                                        {STATUS_LABELS[request.status] ?? request.status}
+                                        {request.processedAt ? ` den ${fmtDate(request.processedAt)}` : ""}
                                     </p>
-                                    {request.reason && (
-                                        <p className="mp__note" style={{ color: c.text }}>Begrundelse: {request.reason}</p>
+                                    {request.rejectionReason && (
+                                        <p className="mp__note" style={{ color: c.text }}>Begrundelse: {request.rejectionReason}</p>
                                     )}
                                 </>
                             )}
