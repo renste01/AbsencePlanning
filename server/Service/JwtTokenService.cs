@@ -25,7 +25,8 @@ public class JwtTokenService(IConfiguration configuration)
             new(ClaimTypes.NameIdentifier, user.UserAccountId.ToString()),
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Name, user.UserName),
-            new(ClaimTypes.Role, user.RoleName)
+            new(ClaimTypes.Role, user.RoleName),
+            new("employeeId", user.EmployeeId.ToString()),
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));

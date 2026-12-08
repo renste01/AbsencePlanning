@@ -37,6 +37,7 @@ public class AuthController : ControllerBase
 
     public record AuthResponse(
         int Id,
+        int EmployeeId,
         string Email,
         string UserName,
         string RoleName,
@@ -86,6 +87,7 @@ public class AuthController : ControllerBase
         
         return Ok(new AuthResponse(
             user.UserAccountId,
+            user.EmployeeId,
             user.Email,
             user.UserName,
             user.RoleName,
