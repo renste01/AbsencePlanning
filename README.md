@@ -105,10 +105,43 @@ The backend separates HTTP concerns, infrastructure/database access, and busines
 
 ## Testing strategy
 
+The backend uses xUnit and follows a unit-testing approach for business logic. The test project is `server/Service.Tests`.
+
+The current tests cover areas including:
+
+- Accrual periods, monthly calculations, employment start/end proration, leap years, rule changes, missing rules, missing schedules and invalid months.
+- Accrual planning, ordering, duplicate-credit handling, skipped/failed statuses, summaries and running totals.
+- Approval assessment and vacation request evaluation.
+- Vacation balance calculation and work schedule calculation.
+
+The test suite focuses on deterministic business rules and calculation edge cases. The tests use test data and fixed dates where needed rather than depending on a live database.
+
+
 ## Project progression
+
+We used GitHub Issues and pull requests to split work into feature areas and merge them into the main branch. Examples from the repository history include login and password hashing, database setup, calendar/accounting requirements, approval flows, SystemOwner account management, accountant/admin pages, accrual calculations, and notifications.
 
 ## Sustainability
 
 ## Further work
 
+Given more development time, the following work should be prioritized:
+
 ## AI disclosure
+
+AI was used as a development assistant. The purpose was to support implementation and review, not to replace understanding or verification by the project team.
+
+### Brainstorming
+
+AI was used for brainstorming and exploring implementation approaches where relevant. We remained responsible for selecting the final design and requirements.
+
+### Feedback and code review
+
+AI was used to review parts of the codebase and provide feedback on code quality, maintainability, and potential improvements. The AI-assisted review focused on identifying areas for refactoring, suggesting best practices, and ensuring adherence to coding standards.
+
+### AI-generated files
+
+The accrual unit-test has had it's test data created by AI. The tests are located in:
+
+- `server/Service.Tests/AccrualCalculatorTests.cs`
+- `server/Service.Tests/AccrualPlannerTests.cs`
