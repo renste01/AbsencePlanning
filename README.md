@@ -58,7 +58,42 @@ The API includes a preview operation and a run operation. The planner identifies
 
 ## Architecture and technology
 
+| Area | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, React Router |
+| Frontend tooling/runtime | Bun |
+| Backend | ASP.NET Core Web API, .NET 10 |
+| API documentation | NSwag / Swagger UI |
+| Database | PostgreSQL |
+| Data access | LinqToDB, Npgsql |
+| Authentication | JWT bearer tokens |
+| Backend tests | xUnit |
+| Deployment | Docker, Fly.io, GitHub Actions |
+
+### Repository structure
+
+```text
+AbsencePlanning/
+├── client/                 # React and TypeScript application
+│   └── src/
+│       ├── Components/     # Shared UI components
+│       └── Pages/          # Employee, accountant and admin pages
+├── server/
+│   ├── API/                # HTTP controllers, endpoints and startup
+│   ├── Infra/              # Database access, entities and DTOs
+│   ├── Service/            # Business rules and calculations
+│   └── Service.Tests/      # xUnit unit tests
+├── .github/workflows/      # Fly.io deployment workflow
+├── Dockerfile              # Multi-stage client/server build
+├── fly.toml                # Fly.io application configuration
+└── AbsencePlanning.slnx
+```
+
+The backend separates HTTP concerns, infrastructure/database access, and business logic. The client contains role-specific page routes and shared layout components.
+
 ## Roles and authorization
+
+
 
 ## Current project state
 
