@@ -137,6 +137,8 @@ export function PageShell({
             .catch(() => setNotifications([]));
     }, []);
 
+    const hasUnseen = notifications.some((n) => !n.seen);
+
     // Hver rolle har sine egne menupunkter
     const items: NavItem[] =
         role === "SystemOwner"
@@ -315,19 +317,38 @@ export function PageShell({
 
                     <div className="mp__right">
                         <details className="mp__dd" style={chip}>
-                            <summary aria-label="Notifikationer">🔔</summary>
-                            <div
-                                style={{
-                                    background: c.surface,
-                                    borderColor: c.border,
-                                    color: c.text,
-                                }}
-                            >
+                            <summary aria-label="Notifikationer" style={{ position: "relative" }}>
+                                🔔
+                                {hasUnseen && (
+                                    <span
+                                        aria-hidden="true"
+                                        style={{
+                                            position: "absolute",
+                                            top: -2,
+                                            right: -2,
+                                            width: 8,
+                                            height: 8,
+                                            borderRadius: "50%",
+                                            background: c.accent,
+                                        }}
+                                    />
+                                )}
+                            </summary>
+                            <div style={{ background: c.surface, borderColor: c.border, color: c.text }}>
                                 {notifications.length === 0 ? (
                                     <p>Ingen notifikationer</p>
                                 ) : (
-                                    notifications.map((n) => (
-                                        <p key={n.notificationId}>{n.content}</p>
+                                    notifications.map((n, index) => (
+                                        <p
+                                            key={n.notificationId}
+                                            style={
+                                                index < notifications.length - 1
+                                                    ? { borderBottom: `1px solid ${c.border}`, paddingBottom: "0.5em", marginBottom: "0.5em" }
+                                                    : undefined
+                                            }
+                                        >
+                                            {n.content}
+                                        </p>
                                     ))
                                 )}
                             </div>
