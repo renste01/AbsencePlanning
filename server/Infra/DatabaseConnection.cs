@@ -24,6 +24,7 @@ public class DatabaseConnection : DataConnection
 
     public ITable<VacationRequest> VacationRequests => this.GetTable<VacationRequest>();
     public ITable<VacationRequestDay> VacationRequestDays => this.GetTable<VacationRequestDay>();
+    public ITable<VacationObstacle> VacationObstacles => this.GetTable<VacationObstacle>();
     public ITable<VacationTransaction> VacationTransactions => this.GetTable<VacationTransaction>();
     public ITable<VacationTransferRequest> VacationTransferRequests => this.GetTable<VacationTransferRequest>();
     public ITable<WorkSchedule> WorkSchedules => this.GetTable<WorkSchedule>();

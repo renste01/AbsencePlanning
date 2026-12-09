@@ -26,6 +26,10 @@ public class VacationRequestRepository(DatabaseConnection db)
             join r in db.GetTable<VacationRequest>() on d.VacationRequestId equals r.VacationRequestId
             where r.EmployeeId == employeeId
                   && d.Date >= fromDate
+                  && !db.GetTable<VacationObstacle>().Any(o =>
+                      o.VacationRequestId == r.VacationRequestId &&
+                      o.Date == d.Date &&
+                      o.HoursReturned > 0)
                   && (r.RequestStatus == RequestStatuses.Pending
                       || r.RequestStatus == RequestStatuses.Approved
                       || r.RequestStatus == RequestStatuses.CancellationRequested)
