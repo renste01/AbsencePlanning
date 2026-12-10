@@ -23,6 +23,8 @@ builder.Services.AddScoped<VacationBalanceRepository>();
 builder.Services.AddScoped<VacationBalanceService>();
 builder.Services.AddScoped<VacationRequestRepository>();
 builder.Services.AddScoped<VacationRequestService>();
+builder.Services.AddScoped<VacationObstacleRepository>();
+builder.Services.AddScoped<VacationObstacleService>();
 
 // Approval services
 builder.Services.AddScoped<ApprovalRepository>();
@@ -41,6 +43,7 @@ if (!bool.TryParse(builder.Configuration["Accrual:AutoRun"], out var accrualAuto
     builder.Services.AddHostedService<AccrualHostedService>();
 
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument();
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
@@ -111,5 +114,6 @@ app.MapGet("/api/calendar", async (
 app.MapVacationBalanceEndpoints();
 app.MapVacationRequestEndpoints();
 app.MapApprovalEndpoints();
+app.MapVacationObstacleEndpoints();
 
 app.Run();

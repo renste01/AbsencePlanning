@@ -27,6 +27,11 @@ public class VacationBalanceRepository(DatabaseConnection db)
             join r in db.GetTable<VacationRequest>() on d.VacationRequestId equals r.VacationRequestId
             where r.EmployeeId == employeeId
                   && d.Date >= fromDate
+                  // Sick days are not counted as planned vacation
+                  && !db.GetTable<VacationObstacle>().Any(o =>
+                      o.VacationRequestId == r.VacationRequestId &&
+                      o.Date == d.Date &&
+                      o.HoursReturned > 0)
                   && (r.RequestStatus == RequestStatuses.Approved
                       || r.RequestStatus == RequestStatuses.CancellationRequested)
             select new PlannedVacationDay

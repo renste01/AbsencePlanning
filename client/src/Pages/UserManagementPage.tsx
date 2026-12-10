@@ -1,6 +1,6 @@
 import {useEffect, useState, type FormEvent} from "react";
 import {BE_COLOURS as COLOURS} from "@/Colours.tsx";
-import {changeUserPassword, getUsers, register, type UserAccount} from "../auth.ts";
+import {changeUserPassword, getUsers, register, type UserAccount} from "../userAccounts.ts";
 import {PageShell} from "../Components/PageShell.tsx";
 import {RegisterPage} from "./RegisterPage.tsx";
 

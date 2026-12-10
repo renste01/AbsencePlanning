@@ -137,6 +137,10 @@ public class ApprovalRepository(DatabaseConnection db)
             where r.EmployeeId != employeeId
                   && d.Date >= start
                   && d.Date <= end
+                  && !db.GetTable<VacationObstacle>().Any(o =>
+                      o.VacationRequestId == r.VacationRequestId &&
+                      o.Date == d.Date &&
+                      o.HoursReturned > 0)
                   && (r.RequestStatus == RequestStatuses.Approved
                       || r.RequestStatus == RequestStatuses.CancellationRequested)
             select new ColleagueAbsence { Date = d.Date, EmployeeId = r.EmployeeId }).ToListAsync();

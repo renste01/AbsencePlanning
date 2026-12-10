@@ -157,6 +157,11 @@ export function PageShell({
                         icon: <CheckIcon size={18} />,
                     },
                     {
+                        href: "/registrer-feriehindring",
+                        label: "Registrer feriehindring",
+                        icon: <CheckIcon size={18} />,
+                    },
+                    {
                         href: "/kalender",
                         label: "Fælles kalender",
                         icon: <CalIcon size={18} />,

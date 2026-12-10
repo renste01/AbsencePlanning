@@ -22,6 +22,10 @@ public class CalendarRepository
             join r in _db.GetTable<VacationRequest>() on d.VacationRequestId equals r.VacationRequestId
             join e in _db.GetTable<Employee>() on r.EmployeeId equals e.EmployeeId
             where d.Date >= fromDate && d.Date <= toDate //her er det en filtreing så man kun finder de dage man leder efter
+                                     && !_db.GetTable<VacationObstacle>().Any(o =>
+                                         o.VacationRequestId == r.VacationRequestId &&
+                                         o.Date == d.Date &&
+                                         o.HoursReturned > 0)
                                      && (r.RequestStatus == RequestStatuses.Approved
                                          || r.RequestStatus == RequestStatuses.CancellationRequested)
             select new CalendarEventDto

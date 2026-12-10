@@ -1,12 +1,4 @@
-﻿export type UserAccount = {
-    userAccountId: number;
-    employeeId: number;
-    roleName: string;
-    email: string;
-    userName: string;
-};
-
-type AuthResponse = {
+﻿type AuthResponse = {
     id: number;
     employeeId: number;
     email: string;
