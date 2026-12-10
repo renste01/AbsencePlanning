@@ -14,6 +14,16 @@ public static class VacationObstacleEndpoints
             .WithTags("VacationObstacles")
             .RequireAuthorization(new AuthorizeAttribute { Roles = Roles.Accountant });
 
+        group.MapGet("/{vacationRequestId:int}", async Task<Results<
+            Ok<List<VacationObstacleDayDto>>,
+            NotFound>> (
+            int vacationRequestId,
+            VacationObstacleService service) =>
+        {
+            var days = await service.GetDaysAsync(vacationRequestId);
+            return days is null ? TypedResults.NotFound() : TypedResults.Ok(days);
+        }).WithName("GetVacationObstacleDays");
+
         group.MapPost("/", async Task<Results<
             Ok<List<VacationObstacleDayDto>>,
             NotFound,

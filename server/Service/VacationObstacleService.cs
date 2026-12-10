@@ -116,25 +116,22 @@ public class VacationObstacleService(
             Status = VacationObstacleStatus.Registered,
             Days = allObstacles
                 .OrderBy(obstacle => obstacle.Date)
-                .Select(obstacle => new VacationObstacleDayDto
-                {
-                    VacationObstacleId = obstacle.VacationObstacleId,
-                    VacationRequestId = vacation.VacationRequestId,
-                    EmployeeId = vacation.EmployeeId,
-                    Date = obstacle.Date,
-                    Illness = obstacle.IsIllness,
-                    ParentalLeave = obstacle.IsParentalLeave,
-                    Strike = obstacle.IsStrike,
-                    Other = obstacle.IsOther,
-                    OtherReason = obstacle.OtherReason,
-                    DocumentationShown = obstacle.DocumentationShown,
-                    WeekSixSpecialCase = obstacle.WeekSixSpecialCase,
-                    DoctorNoteRequested = obstacle.DoctorNoteRequested,
-                    HoursReturned = obstacle.HoursReturned,
-                    RegisteredAt = obstacle.RegisteredAt
-                })
+                .Select(obstacle => ToDto(obstacle, vacation))
                 .ToList()
         };
+    }
+
+    public async Task<List<VacationObstacleDayDto>?> GetDaysAsync(int vacationRequestId)
+    {
+        var vacation = await repository.GetVacationRequestAsync(vacationRequestId);
+        if (vacation is null || vacation.RequestStatus != RequestStatuses.Approved)
+            return null;
+
+        var obstacles = await repository.GetObstaclesAsync(vacationRequestId);
+        return obstacles
+            .OrderBy(obstacle => obstacle.Date)
+            .Select(obstacle => ToDto(obstacle, vacation))
+            .ToList();
     }
 
     public static decimal CalculateHoursReturned(
@@ -164,5 +161,26 @@ public class VacationObstacleService(
     private static VacationObstacleResult Result(VacationObstacleStatus status)
     {
         return new VacationObstacleResult { Status = status };
+    }
+
+    private static VacationObstacleDayDto ToDto(VacationObstacle obstacle, VacationRequest vacation)
+    {
+        return new VacationObstacleDayDto
+        {
+            VacationObstacleId = obstacle.VacationObstacleId,
+            VacationRequestId = vacation.VacationRequestId,
+            EmployeeId = vacation.EmployeeId,
+            Date = obstacle.Date,
+            Illness = obstacle.IsIllness,
+            ParentalLeave = obstacle.IsParentalLeave,
+            Strike = obstacle.IsStrike,
+            Other = obstacle.IsOther,
+            OtherReason = obstacle.OtherReason,
+            DocumentationShown = obstacle.DocumentationShown,
+            WeekSixSpecialCase = obstacle.WeekSixSpecialCase,
+            DoctorNoteRequested = obstacle.DoctorNoteRequested,
+            HoursReturned = obstacle.HoursReturned,
+            RegisteredAt = obstacle.RegisteredAt
+        };
     }
 }
