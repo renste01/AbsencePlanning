@@ -175,6 +175,7 @@ Given more development time, the following work should be prioritized:
 ## AI disclosure
 
 AI was used as a development assistant. The purpose was to support implementation and review, not to replace understanding or verification by the project team.
+AI was used to help structure this README.
 
 ### Brainstorming
 
