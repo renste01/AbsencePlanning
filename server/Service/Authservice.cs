@@ -5,10 +5,14 @@ using LinqToDB.Async;
 
 namespace Service;
 
-public class Authservice(DatabaseConnection db, UserAccountService userAccountService)
+public class Authservice(
+    DatabaseConnection db,
+    UserAccountService userAccountService,
+    WorkScheduleRepository workSchedules)
 {
     private readonly DatabaseConnection _db = db;
     private readonly UserAccountService _userAccountService = userAccountService;
+    private readonly WorkScheduleRepository _workSchedules = workSchedules;
 
     public async Task<UserAccount?> RegisterAsync(
         string firstName,
@@ -29,6 +33,15 @@ public class Authservice(DatabaseConnection db, UserAccountService userAccountSe
         };
         employee.EmployeeId = await _db.InsertWithInt32IdentityAsync(employee);
 
+        if (roleName == Roles.Employee)
+        {
+            var scheduleId = await GetDefaultFullTimeScheduleIdAsync();
+            await _workSchedules.AssignAsync(
+                employee.EmployeeId,
+                scheduleId,
+                employee.EmployeeStartDate);
+        }
+
         var user = await _userAccountService.CreateAsync(
             employee.EmployeeId,
             roleName,
@@ -43,6 +56,35 @@ public class Authservice(DatabaseConnection db, UserAccountService userAccountSe
         return user;
     }
 
+    public async Task AssignDefaultSchedulesToExistingEmployeesAsync()
+    {
+        using var transaction = _db.BeginTransaction();
+        var employees = await _workSchedules.GetEmployeesWithoutScheduleAsync();
+
+        if (employees.Count > 0)
+        {
+            var scheduleId = await GetDefaultFullTimeScheduleIdAsync();
+
+            foreach (var employee in employees)
+            {
+                await _workSchedules.AssignAsync(
+                    employee.EmployeeId,
+                    scheduleId,
+                    employee.EmployeeStartDate);
+            }
+        }
+
+        transaction.Commit();
+    }
+
+    private async Task<int> GetDefaultFullTimeScheduleIdAsync()
+    {
+        var schedule = WorkScheduleDefaults.FullTime();
+        var existing = await _workSchedules.FindAsync(schedule);
+        if (existing is not null) return existing.WorkScheduleId;
+
+        return await _workSchedules.InsertAsync(schedule);
+    }
 
     public async Task<UserAccount?> LoginAsync(string userName, string password)
     {
