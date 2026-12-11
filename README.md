@@ -144,6 +144,52 @@ The intended policy, taken from the case clarifications, is:
 
 ## Getting started
 
+### Prerequisites
+ 
+- .NET 10 SDK
+- Bun
+- PostgreSQL with the project's schema
+- Git
+ 
+### Run the API
+ 
+```bash
+git clone https://github.com/renste01/AbsencePlanning.git
+cd AbsencePlanning/server/API
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=absenceplanning;Username=postgres;Password=<password>"
+dotnet user-secrets set "Jwt:Secret" "<random string of at least 32 characters>"
+dotnet user-secrets set "Seed:SystemOwnerPassword" "<password for the first SystemOwner>"
+dotnet run
+```
+ 
+The API listens on `http://localhost:5107`. Swagger UI is available at `http://localhost:5107/swagger`.
+ 
+### Run the client
+ 
+```bash
+cd client
+bun install
+bun dev
+```
+ 
+The Bun development server serves the React application on `http://localhost:3000` and forwards every request under `/api` to the API at `http://localhost:5107`, so the client and the API behave as one origin.
+ 
+### Log in
+ 
+Log in with the user name `admin123` and the seed password you configured. Use the SystemOwner pages to create Accountant and Employee users.
+ 
+### Run the tests
+ 
+```bash
+dotnet test server/Service.Tests
+```
+ 
+### Build the Docker image
+ 
+```bash
+docker build -t absenceplanning .
+```
+
 ## Configuration
 
 ## Testing strategy
@@ -162,7 +208,14 @@ The test suite focuses on deterministic business rules and calculation edge case
 
 ## Project progression
 
-We used GitHub Issues and pull requests to split work into feature areas and merge them into the main branch. Examples from the repository history include login and password hashing, database setup, calendar/accounting requirements, approval flows, SystemOwner account management, accountant/admin pages, accrual calculations, and notifications.
+We used GitHub Issues and pull requests to split work into feature areas and merge them into the main branch. Examples from the repository history include login and password hashing, database setup, calendar/accounting requirements, approval flows, SystemOwner account management, accountant/admin pages, accrual calculations, and notifications. The history has more than 120 commits and 50 pull requests. Feature work happened on separate branches such as `Pages-Accountant-Admin`, `MonthlyAccrualBackend`, `Notifications-front-and-backend` and `IllnessUnderVacation`, and each was merged back through a pull request.
+ 
+### GitHub Project board
+ 
+| Point in time | Screenshot |
+|---|---|
+| Halfway | ![Project board halfway](docs/InsertNameHereMRPenguion.png) |
+| End | ![Project board at the end](docs/InsertNameHereMRPenguion.png) |
 
 ## Sustainability
 
