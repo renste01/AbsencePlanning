@@ -25,9 +25,9 @@ This repository contains a React client and an ASP.NET Core API backed by Postgr
 
 ### Employee
 
- - Submit vacation requests and preview the requests before submission.
- - View vacation balances and the projected balances for a future date.
- - View personal monthly accrual history.
+- Submit vacation requests and preview the requests before submission.
+- View vacation balances and the projected balances for a future date.
+- View personal monthly accrual history.
 - View the shared absence calendar.
 - Receive notifications, including decisions on vacation requests and deadline reminders.
 - See the status of submitted requests.
@@ -93,7 +93,52 @@ The backend separates HTTP concerns, infrastructure/database access, and busines
 
 ## Roles and authorization
 
+## Roles and authorization
 
+The system has three roles. A role is stored on the `UserAccount` row, is written into the JWT as a role claim when the user logs in, and is checked by ASP.NET Core on every request to a protected endpoint. Every person in the organization has exactly one employee record and one user account. The Accountant and SystemOwner are ordinary employees who hold an extra role.
+
+| Role | Intended purpose |
+|---|---|
+| Employee | Request vacation, follow own balances and accrual history, see the shared calendar, receive notifications |
+| Accountant | Approve or reject vacation requests, cancellation requests and balance transfers, register holiday obstacles such as illness during vacation |
+| SystemOwner | Create and manage user accounts, change passwords for supported accounts, preview and run monthly accrual |
+
+### Authorization policies: who can access what
+
+The table shows what the code enforces today. Access is granted with `[Authorize]` attributes on the controllers and with `RequireAuthorization` on the vacation obstacle endpoint group.
+
+| Endpoint | Who may call it |
+|---|---|
+| `POST /api/auth/login` | Anyone (anonymous) |
+| `POST /api/auth/register` | SystemOwner |
+| `GET/POST/PUT/DELETE /api/users`, `PUT /api/users/{id}/password` | SystemOwner |
+| `GET /api/accrual/mine` | Any logged-in user, returns only the caller's own history |
+| `POST /api/accrual/preview`, `POST /api/accrual/run` | SystemOwner |
+| `GET /api/notifications`, `GET /api/notifications/unseen-count`, `POST /api/notifications/{id}/seen`, `POST /api/notifications/seen-all` | Any logged-in user |
+| `GET /api/vacation-obstacles/{vacationRequestId}`, `POST /api/vacation-obstacles` | Accountant |
+| `GET /api/vacation-balance`, `GET /api/vacation-balance/projection` | No authorization is enforced yet, see known issues |
+| `POST /api/vacation-requests/preview`, `POST /api/vacation-requests` | No authorization is enforced yet, see known issues |
+| `GET /api/approvals`, `POST /api/approvals/{kind}/{id}/approve`, `POST /api/approvals/{kind}/{id}/reject` | No authorization is enforced by the framework. The service checks that the supplied `accountantUserAccountId` belongs to an Accountant and returns 403 otherwise, but that id is sent by the client |
+| `GET /api/calendar` | No authorization is enforced yet. By design every employee may see everyone's planned vacation, so the data itself is meant to be visible to all logged-in users |
+
+The intended policy, taken from the case clarifications, is:
+
+- Any logged-in employee can see all colleagues' planned vacation in the calendar.
+- An employee can only create requests for themselves and see their own balances, projections and accrual history.
+- Only the Accountant approves or rejects requests and a rejection always needs a reason.
+- Only the SystemOwner creates users and starts accrual runs.
+- The Accountant may technically approve a request they made themselves as an employee. This is handled with written documentation inside the organization, not by the system.
+- There is exactly one SystemOwner. The API refuses to delete the only SystemOwner account.
+
+### Authentication and password handling
+
+- Users log in with a username and password at `POST /api/auth/login`. The username is trimmed and lower-cased before the lookup.
+- Passwords are never stored. The database holds a PBKDF2 hash made with SHA-512, 100,000 iterations, a 128-bit random salt per password and a 256-bit hash. Verification uses a constant-time comparison.
+- Passwords must be at least 8 characters, enforced on the server.
+- A successful login returns a JWT signed with HMAC-SHA256. It contains the user id, email, user name, role and employee id. The issuer, audience, signature and lifetime are validated on every request, and the token is valid for 7 days.
+- The client stores the token in `localStorage` and sends it as a `Bearer` token.
+- The first SystemOwner is created at startup only if no SystemOwner exists and the `Seed:SystemOwnerPassword` setting is present. Its user name is `admin123`. The password is never in the repository.
+- No secret is stored in git. The JWT secret, database connection string, seed password and Fly.io API token are supplied through user secrets locally and through Fly.io secrets and GitHub Actions secrets in deployment.
 
 ## Current project state
 
