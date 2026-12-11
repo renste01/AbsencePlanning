@@ -56,11 +56,7 @@ public class ApprovalService(
         var infos = await approvals.GetEmployeeInfosAsync(employeeIds);
         
         //Checks what accounts to look up for the audit log
-        var approverIds = vacationRequests
-            .Where(r => r.ProcessedByUserAccountId.HasValue)
-            .Select(r => r.ProcessedByUserAccountId!.Value)
-            .Distinct()
-            .ToList();
+        var approverIds = ApprovalAuditMapper.DistinctApproverIds(vacationRequests);
 
         var approvers = approverIds.Count > 0
             ? await approvals.GetAccountsByIdsAsync(approverIds)
@@ -119,12 +115,7 @@ public class ApprovalService(
             };
 
             //Attaches found data to the audit log
-            if (request.ProcessedByUserAccountId.HasValue
-                && approvers.TryGetValue(request.ProcessedByUserAccountId.Value, out var approver))
-            {
-                item.ApprovedByUserAccountId = approver.UserAccountId;
-                item.ApprovedByName = approver.UserName;
-            }
+            ApprovalAuditMapper.ApplyApprover(item, request.ProcessedByUserAccountId, approvers);
             //
             
             if (pending)
