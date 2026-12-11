@@ -21,6 +21,7 @@ import { CalendarPage } from "./Pages/CalendarPage.tsx";
 import { AccrualPage } from "./Pages/AccrualPage.tsx";
 import { RegisterVacationObstaclePage } from "./Pages/RegisterVacationObstaclePage.tsx";
 import { login } from "./auth.ts";
+import { AuditLogPage } from "./Pages/AuditLogPage.tsx";
 
 // Hver rolle har sin egen forside på "/" og sine egne undersider.
 function RoleRoutes({ role }: { role: string | null }) {
@@ -47,6 +48,7 @@ function RoleRoutes({ role }: { role: string | null }) {
                     element={<RegisterVacationObstaclePage />}
                 />
                 <Route path="/kalender" element={<CalendarPage />} />
+                <Route path="/revisionslog" element={<AuditLogPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         );

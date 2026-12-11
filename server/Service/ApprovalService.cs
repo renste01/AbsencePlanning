@@ -54,6 +54,14 @@ public class ApprovalService(
             .ToList();
 
         var infos = await approvals.GetEmployeeInfosAsync(employeeIds);
+        
+        //Checks what accounts to look up for the audit log
+        var approverIds = ApprovalAuditMapper.DistinctApproverIds(vacationRequests);
+
+        var approvers = approverIds.Count > 0
+            ? await approvals.GetAccountsByIdsAsync(approverIds)
+            : new Dictionary<int, UserAccount>();
+        //
 
         var requestIds = vacationRequests.Select(r => r.VacationRequestId)
             .Concat(cancellations.Select(c => c.Request.VacationRequestId))
@@ -64,6 +72,8 @@ public class ApprovalService(
         var rules = await balances.GetHolidayRulesAsync();
         var contexts = new Dictionary<int, EmployeeContext>();
         var items = new List<ApprovalItemDto>();
+        
+        
 
         async Task<EmployeeContext> ContextFor(int employeeId)
         {
@@ -104,6 +114,10 @@ public class ApprovalService(
                 ProcessedAt = request.ProcessedAt
             };
 
+            //Attaches found data to the audit log
+            ApprovalAuditMapper.ApplyApprover(item, request.ProcessedByUserAccountId, approvers);
+            //
+            
             if (pending)
             {
                 var context = await ContextFor(request.EmployeeId);
