@@ -7,14 +7,7 @@ public static class TestData
 {
     public static readonly DateOnly Today = new(2026, 11, 20);
 
-    public static WorkSchedule FullTimeSchedule() => new()
-    {
-        MondayFrom = new TimeOnly(8, 0), MondayTo = new TimeOnly(15, 30),
-        TuesdayFrom = new TimeOnly(8, 0), TuesdayTo = new TimeOnly(15, 30),
-        WednesdayFrom = new TimeOnly(8, 0), WednesdayTo = new TimeOnly(15, 30),
-        ThursdayFrom = new TimeOnly(8, 0), ThursdayTo = new TimeOnly(15, 30),
-        FridayFrom = new TimeOnly(8, 0), FridayTo = new TimeOnly(15, 0)
-    };
+    public static WorkSchedule FullTimeSchedule() => WorkScheduleDefaults.FullTime();
 
     public static WorkSchedule PartTimeSchedule() => new()
     {

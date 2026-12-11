@@ -23,6 +23,7 @@ builder.Services.AddScoped<VacationBalanceRepository>();
 builder.Services.AddScoped<VacationBalanceService>();
 builder.Services.AddScoped<VacationRequestRepository>();
 builder.Services.AddScoped<VacationRequestService>();
+builder.Services.AddScoped<WorkScheduleRepository>();
 builder.Services.AddScoped<VacationObstacleRepository>();
 builder.Services.AddScoped<VacationObstacleService>();
 
@@ -91,6 +92,8 @@ using (var scope = app.Services.CreateScope())
     {
         await authService.RegisterAsync("System", "Owner", "admin@example.com", password, "admin123", Roles.SystemOwner);
     }
+
+    await authService.AssignDefaultSchedulesToExistingEmployeesAsync();
 }
 
 app.UseOpenApi();
