@@ -93,8 +93,6 @@ The backend separates HTTP concerns, infrastructure/database access, and busines
 
 ## Roles and authorization
 
-## Roles and authorization
-
 The system has three roles. A role is stored on the `UserAccount` row, is written into the JWT as a role claim when the user logs in, and is checked by ASP.NET Core on every request to a protected endpoint. Every person in the organization has exactly one employee record and one user account. The Accountant and SystemOwner are ordinary employees who hold an extra role.
 
 | Role | Intended purpose |
