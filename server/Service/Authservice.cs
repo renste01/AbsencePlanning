@@ -40,6 +40,8 @@ public class Authservice(
                 employee.EmployeeId,
                 scheduleId,
                 employee.EmployeeStartDate);
+
+            await CreateInitialVacationBalancesAsync(employee.EmployeeId, employee.EmployeeStartDate);
         }
 
         var user = await _userAccountService.CreateAsync(
@@ -54,6 +56,26 @@ public class Authservice(
 
         transaction.Commit();
         return user;
+    }
+
+    private async Task CreateInitialVacationBalancesAsync(int employeeId, DateOnly startDate)
+    {
+        foreach (var holidayType in new[] { HolidayTypes.Weeks1To5, HolidayTypes.Week6 })
+        {
+            var (periodStart, periodEnd) = AccrualCalculator.PeriodFor(
+                holidayType, startDate.Year, startDate.Month);
+
+            await _db.InsertAsync(new VacationBalance
+            {
+                EmployeeId = employeeId,
+                HolidayType = holidayType,
+                PeriodStartDate = periodStart,
+                PeriodEndDate = periodEnd,
+                EarnedHours = 0m,
+                UsedHours = 0m,
+                TransferredHours = 0m
+            });
+        }
     }
 
     public async Task AssignDefaultSchedulesToExistingEmployeesAsync()
