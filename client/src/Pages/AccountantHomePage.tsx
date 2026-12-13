@@ -30,6 +30,12 @@ export function AccountantHomePage() {
                         sub: "Se hvem der har ferie og fravær",
                         icon: <CalIcon size={52} stroke={0.9}/>,
                     },
+                    {
+                        to: "/revisionslog",
+                        title: "Audit Log",
+                        sub: "Se hvem der har godkendt hvilke anmodninger",
+                        icon: <CalIcon size={52} stroke={0.9}/>,
+                    },
                 ]}
             />
         </PageShell>

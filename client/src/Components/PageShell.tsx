@@ -102,6 +102,19 @@ type Notification = {
     seen: boolean;
 };
 
+async function markAllSeen() {
+    const token = localStorage.getItem("absencePlanning_token");
+
+    try {
+        await fetch("/api/notifications/seen-all", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        setNotifications((current) => current.map((n) => ({ ...n, seen: true })));
+    } catch {
+    }
+}
+
 export function PageShell({
     title,
     subtitle,
@@ -166,6 +179,12 @@ export function PageShell({
                         label: "Fælles kalender",
                         icon: <CalIcon size={18} />,
                     },
+                    {
+                        href: "/revisionslog",
+                        label: "Audit Log",
+                        icon: <CalIcon size={18} />,
+                    },
+                
                 ]
                 : [
                     {
@@ -321,7 +340,15 @@ export function PageShell({
                     </nav>
 
                     <div className="mp__right">
-                        <details className="mp__dd" style={chip}>
+                        <details
+                            className="mp__dd"
+                            style={chip}
+                            onToggle={(event) => {
+                                if ((event.target as HTMLDetailsElement).open) {
+                                    markAllSeen();
+                                }
+                            }}
+                        >
                             <summary aria-label="Notifikationer" style={{ position: "relative" }}>
                                 🔔
                                 {hasUnseen && (

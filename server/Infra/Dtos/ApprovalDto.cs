@@ -27,6 +27,8 @@ public class ApprovalItemDto
     public string? RejectionReason { get; set; }
     public DateTime? ProcessedAt { get; set; }
     public List<ApprovalWarningDto> Warnings { get; set; } = new();
+    public int? ApprovedByUserAccountId { get; set; }
+    public string? ApprovedByName { get; set; }
 }
 
 public class ApprovalDecisionDto

@@ -35,6 +35,16 @@ public class ApprovalRepository(DatabaseConnection db)
             .FirstOrDefaultAsync();
     }
     
+    //Gets the useraccount id for the accountant that approves the vacation request
+    public async Task<Dictionary<int, UserAccount>> GetAccountsByIdsAsync(List<int> userAccountIds)
+    {
+        var accounts = await db.GetTable<UserAccount>()
+            .Where(a => userAccountIds.Contains(a.UserAccountId))
+            .ToListAsync();
+
+        return accounts.ToDictionary(a => a.UserAccountId);
+    }
+    
     public async Task<VacationTransferRequest?> GetTransferAsync(int id)
     {
         return await db.GetTable<VacationTransferRequest>()
