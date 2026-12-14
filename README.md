@@ -228,6 +228,11 @@ We used GitHub Issues and pull requests to split work into feature areas and mer
 | End | ![Project board at the end](docs/InsertNameHereMRPenguion.png) |
 
 ## Sustainability
+<img width="529" height="489" alt="image" src="https://github.com/user-attachments/assets/2b09bf2a-4ba3-4392-a036-f5e74765ed36" />
+<img width="536" height="279" alt="image" src="https://github.com/user-attachments/assets/6aed69be-22ac-42b4-9221-8b52356e39a0" />
+
+Lighthouse identified a potential saving of approximately 220 KiB through more efficient cache lifetimes and approximately 99 KiB by removing unused JavaScript. Optimising these would reduce the amount of data transferred per page view, and thereby the energy consumed by servers, networks and end-user devices. As few third-party scripts are used, the main improvements would be a better caching strategy and splitting the JavaScript bundle.
+This means that the users are downloading code that they dont need yet.
 
 ## Further work
 
