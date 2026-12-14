@@ -102,19 +102,6 @@ type Notification = {
     seen: boolean;
 };
 
-async function markAllSeen() {
-    const token = localStorage.getItem("absencePlanning_token");
-
-    try {
-        await fetch("/api/notifications/seen-all", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-        });
-        setNotifications((current) => current.map((n) => ({ ...n, seen: true })));
-    } catch {
-    }
-}
-
 export function PageShell({
     title,
     subtitle,
@@ -138,6 +125,7 @@ export function PageShell({
     };
 
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [notificationError, setNotificationError] = useState<string | null>(null);
 
     useEffect(() => {
         const token = localStorage.getItem("absencePlanning_token");
@@ -149,6 +137,27 @@ export function PageShell({
             .then(setNotifications)
             .catch(() => setNotifications([]));
     }, []);
+
+    async function markAllSeen() {
+        const token = localStorage.getItem("absencePlanning_token");
+
+        try {
+            const response = await fetch("/api/notifications/seen-all", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                setNotificationError("Notifikationerne kunne ikke markeres som læst.");
+                return;
+            }
+
+            setNotifications((current) => current.map((n) => ({ ...n, seen: true })));
+            setNotificationError(null);
+        } catch {
+            setNotificationError("Notifikationerne kunne ikke markeres som læst.");
+        }
+    }
 
     const hasUnseen = notifications.some((n) => !n.seen);
 
@@ -344,8 +353,8 @@ export function PageShell({
                             className="mp__dd"
                             style={chip}
                             onToggle={(event) => {
-                                if ((event.target as HTMLDetailsElement).open) {
-                                    markAllSeen();
+                                if (event.currentTarget.open && hasUnseen) {
+                                    void markAllSeen();
                                 }
                             }}
                         >
@@ -367,6 +376,7 @@ export function PageShell({
                                 )}
                             </summary>
                             <div style={{ background: c.surface, borderColor: c.border, color: c.text }}>
+                                {notificationError && <p role="alert">{notificationError}</p>}
                                 {notifications.length === 0 ? (
                                     <p>Ingen notifikationer</p>
                                 ) : (
