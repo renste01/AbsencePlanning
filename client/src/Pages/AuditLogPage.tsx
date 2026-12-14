@@ -24,8 +24,6 @@ async function authedFetch(url: string) {
 }
 
 export function AuditLogPage() {
-    const accountantUserAccountId = Number(localStorage.getItem("absencePlanning_user_id"));
-
     const [entries, setEntries] = useState<AuditEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -40,7 +38,7 @@ export function AuditLogPage() {
         setLoadError(null);
 
         authedFetch(
-            `/api/approvals?accountantUserAccountId=${accountantUserAccountId}&view=processed&kind=vacation`
+            "/api/approvals?view=processed&kind=vacation"
         )
             .then(async (res) => {
                 if (!res.ok) throw new Error(await res.text());

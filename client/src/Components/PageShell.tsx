@@ -166,9 +166,14 @@ export function PageShell({
         role === "SystemOwner"
             ? [
                 {
-                    href: "/",
+                    href: "/admin/brugere",
                     label: "Brugeradministration",
                     icon: <UserIcon size={18} />,
+                },
+                {
+                    href: "/optjening",
+                    label: "Optjening",
+                    icon: <TrendIcon size={18} />,
                 },
             ]
             : role === "Accountant"
@@ -197,12 +202,7 @@ export function PageShell({
                 ]
                 : [
                     {
-                        href: "/profil",
-                        label: "Min konto",
-                        icon: <UserIcon size={18} />,
-                    },
-                    {
-                        href: "/ferie",
+                            href: "/anmod-ferie",
                         label: "Ferie",
                         icon: <CalIcon size={18} />,
                         navKey: "ferie",
@@ -306,30 +306,9 @@ export function PageShell({
                                 <a href="/" style={{ color: c.text }}>
                                     Overblik
                                 </a>
-                                <a href="/profil" style={{ color: c.text }}>
-                                    Profil
+                                <a href="/anmod-ferie" style={{ color: c.text }}>
+                                    Anmod ferie
                                 </a>
-
-                                <details className="mp__dd">
-                                    <summary style={{ color: c.text }}>
-                                        Registreringer{" "}
-                                        <span aria-hidden="true">▾</span>
-                                    </summary>
-
-                                    <div
-                                        style={{
-                                            background: c.surface,
-                                            borderColor: c.border,
-                                        }}
-                                    >
-                                        <a href="/ferie" style={{ color: c.text }}>
-                                            Ferie
-                                        </a>
-                                        <a href="/fravaer" style={{ color: c.text }}>
-                                            Fravær
-                                        </a>
-                                    </div>
-                                </details>
                             </>
                         ) : (
                             items.map((item) => (

@@ -69,8 +69,6 @@ export function RequestVacationPage() {
     const c = COLOURS;
     const field = { background: c.surface, borderColor: c.border, color: c.text };
 
-    const employeeId = Number(localStorage.getItem("absencePlanning_employee_id"));
-
     useEffect(() => {
         if (!startDate || !endDate) {
             setPreview(null);
@@ -83,7 +81,6 @@ export function RequestVacationPage() {
         authedFetch("/api/vacation-requests/preview", {
             method: "POST",
             body: JSON.stringify({
-                employeeId,
                 holidayType: account,
                 startDate,
                 endDate,
@@ -103,7 +100,7 @@ export function RequestVacationPage() {
         return () => {
             cancelled = true;
         };
-    }, [account, startDate, endDate, employeeId]);
+    }, [account, startDate, endDate]);
 
     const canSubmit = preview !== null && preview.isValid && !submitting;
 
@@ -118,7 +115,6 @@ export function RequestVacationPage() {
             const res = await authedFetch("/api/vacation-requests", {
                 method: "POST",
                 body: JSON.stringify({
-                    employeeId,
                     holidayType: account,
                     startDate,
                     endDate,

@@ -26,11 +26,12 @@ This repository contains a React client and an ASP.NET Core API backed by Postgr
 ### Employee
 
 - Submit vacation requests and preview the requests before submission.
-- View vacation balances and the projected balances for a future date.
+- View vacation balances and projected balances for a future date.
 - View personal monthly accrual history.
 - View the shared absence calendar.
 - Receive notifications, including decisions on vacation requests and deadline reminders.
-- See the status of submitted requests.
+- See the status of their vacation requests and request cancellation of approved vacation.
+- Request a transfer of hours between eligible periods; an Accountant must approve it.
 
 ### Accountant
 
@@ -76,12 +77,19 @@ The API includes a preview operation and a run operation. The planner identifies
 AbsencePlanning/
 ├── client/                 # React and TypeScript application
 │   └── src/
+│       ├── Api/            # Client-side API calls
 │       ├── Components/     # Shared UI components
 │       └── Pages/          # Employee, accountant and admin pages
 ├── server/
-│   ├── API/                # HTTP controllers, endpoints and startup
-│   ├── Infra/              # Database access, entities and DTOs
-│   ├── Service/            # Business rules and calculations
+│   ├── API/
+│   │   ├── Controllers/    # HTTP controllers
+│   │   └── BackgroundServices/
+│   ├── Infra/
+│   │   ├── Database/
+│   │   ├── Dtos/
+│   │   ├── Entities/
+│   │   └── Repositories/
+│   ├── Service/            # Business logic grouped by feature
 │   └── Service.Tests/      # xUnit unit tests
 ├── .github/workflows/      # Fly.io deployment workflow
 ├── Dockerfile              # Multi-stage client/server build
@@ -89,7 +97,7 @@ AbsencePlanning/
 └── AbsencePlanning.slnx
 ```
 
-The backend separates HTTP concerns, infrastructure/database access, and business logic. The client contains role-specific page routes and shared layout components.
+The backend separates HTTP concerns, infrastructure/database access, and business logic. Service code is grouped into feature folders such as `Accrual`, `Approvals`, `Authentication`, `VacationBalances`, and `VacationRequests`. The client contains role-specific page routes and shared layout components.
 
 ## Roles and authorization
 
@@ -103,7 +111,7 @@ The system has three roles. A role is stored on the `UserAccount` row, is writte
 
 ### Authorization policies: who can access what
 
-The table shows what the code enforces today. Access is granted with `[Authorize]` attributes on the controllers and with `RequireAuthorization` on the vacation obstacle endpoint group.
+The table shows what the code enforces today. Access is granted with `[Authorize]` attributes on controllers. The diagnostic `/db-test` endpoint also requires authentication.
 
 | Endpoint | Who may call it |
 |---|---|
@@ -114,10 +122,11 @@ The table shows what the code enforces today. Access is granted with `[Authorize
 | `POST /api/accrual/preview`, `POST /api/accrual/run` | SystemOwner |
 | `GET /api/notifications`, `GET /api/notifications/unseen-count`, `POST /api/notifications/{id}/seen`, `POST /api/notifications/seen-all` | Any logged-in user |
 | `GET /api/vacation-obstacles/{vacationRequestId}`, `POST /api/vacation-obstacles` | Accountant |
-| `GET /api/vacation-balance`, `GET /api/vacation-balance/projection` | No authorization is enforced yet, see known issues |
-| `POST /api/vacation-requests/preview`, `POST /api/vacation-requests` | No authorization is enforced yet, see known issues |
-| `GET /api/approvals`, `POST /api/approvals/{kind}/{id}/approve`, `POST /api/approvals/{kind}/{id}/reject` | No authorization is enforced by the framework. The service checks that the supplied `accountantUserAccountId` belongs to an Accountant and returns 403 otherwise, but that id is sent by the client |
-| `GET /api/calendar` | No authorization is enforced yet. By design every employee may see everyone's planned vacation, so the data itself is meant to be visible to all logged-in users |
+| `GET /api/vacation-balance`, `GET /api/vacation-balance/projection`, `GET/POST /api/vacation-balance/transfers` | Any logged-in user; employee-scoped data uses the employee ID from the JWT |
+| `GET /api/vacation-requests/mine`, `POST /api/vacation-requests/preview`, `POST /api/vacation-requests`, `POST /api/vacation-requests/{id}/cancellation` | Any logged-in user; requests are made for the employee ID from the JWT |
+| `GET /api/approvals`, `POST /api/approvals/{kind}/{id}/approve`, `POST /api/approvals/{kind}/{id}/reject` | Accountant; the acting account ID is taken from the JWT |
+| `GET /api/calendar` | Any logged-in user; all employees may see planned vacation |
+| `GET /db-test` | Any logged-in user |
 
 The intended policy, taken from the case clarifications, is:
 
@@ -135,6 +144,7 @@ The intended policy, taken from the case clarifications, is:
 - Passwords must be at least 8 characters, enforced on the server.
 - A successful login returns a JWT signed with HMAC-SHA256. It contains the user id, email, user name, role and employee id. The issuer, audience, signature and lifetime are validated on every request, and the token is valid for 7 days.
 - The client stores the token in `localStorage` and sends it as a `Bearer` token.
+- Employee and Accountant IDs used are used by the API from the JWT rather than accepted from the client as proof of identity.
 - The first SystemOwner is created at startup only if no SystemOwner exists and the `Seed:SystemOwnerPassword` setting is present. Its user name is `admin123`. The password is never in the repository.
 - No secret is stored in git. The JWT secret, database connection string, seed password and Fly.io API token are supplied through user secrets locally and through Fly.io secrets and GitHub Actions secrets in deployment.
 

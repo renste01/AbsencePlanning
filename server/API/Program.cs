@@ -1,12 +1,9 @@
 using API.BackgroundServices;
-using Infra;
-using Service;
 using System.Text;
 using Infra.Database;
 using Infra.Entities;
 using Infra.Repositories;
 using LinqToDB.Async;
-using LinqToDB;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Service.Accrual;
@@ -114,6 +111,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/db-test", (DatabaseConnection db) =>
-    $"Forbindelse OK. Employees: {db.Employees.Count()}");
+    $"Forbindelse OK. Employees: {db.Employees.Count()}")
+    .RequireAuthorization();
 
 app.Run();

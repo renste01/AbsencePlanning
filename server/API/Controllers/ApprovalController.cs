@@ -1,4 +1,6 @@
 using Infra.Dtos;
+using Infra.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service.Approvals;
 
@@ -6,14 +8,16 @@ namespace API.Controllers;
 
 [ApiController]
 [Route("api/approvals")]
+[Authorize(Roles = Roles.Accountant)]
 public class ApprovalController(ApprovalService service) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetItems(
-        [FromQuery] int accountantUserAccountId,
         [FromQuery] string? view,
         [FromQuery] string? kind)
     {
+        if (User.GetUserAccountId() is not int accountantUserAccountId) return Unauthorized();
+
         var chosenView = string.IsNullOrEmpty(view) ? ApprovalViews.Pending : view;
         var errors = new Dictionary<string, string[]>();
 
@@ -36,12 +40,12 @@ public class ApprovalController(ApprovalService service) : ControllerBase
     [HttpPost("{kind}/{id:int}/approve")]
     public async Task<IActionResult> Approve(
         [FromRoute] string kind,
-        [FromRoute] int id,
-        [FromBody] ApprovalDecisionDto body)
+        [FromRoute] int id)
     {
         if (!ApprovalKinds.IsValid(kind)) return NotFound();
+        if (User.GetUserAccountId() is not int accountantUserAccountId) return Unauthorized();
 
-        var result = await service.ApproveAsync(body.AccountantUserAccountId, kind, id);
+        var result = await service.ApproveAsync(accountantUserAccountId, kind, id);
         return Map(result);
     }
 
@@ -52,8 +56,9 @@ public class ApprovalController(ApprovalService service) : ControllerBase
         [FromBody] RejectApprovalDto body)
     {
         if (!ApprovalKinds.IsValid(kind)) return NotFound();
+        if (User.GetUserAccountId() is not int accountantUserAccountId) return Unauthorized();
 
-        var result = await service.RejectAsync(body.AccountantUserAccountId, kind, id, body.Reason);
+        var result = await service.RejectAsync(accountantUserAccountId, kind, id, body.Reason);
         return Map(result);
     }
 

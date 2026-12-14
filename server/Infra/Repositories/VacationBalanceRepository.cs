@@ -61,4 +61,34 @@ public class VacationBalanceRepository(DatabaseConnection db)
                 Schedule = s
             }).ToListAsync();
     }
+
+    public async Task<List<VacationTransferRequestDto>> GetTransferRequestsAsync(int employeeId)
+    {
+        return await (
+            from transfer in db.GetTable<VacationTransferRequest>()
+            join fromBalance in db.GetTable<VacationBalance>()
+                on transfer.FromVacationBalanceId equals fromBalance.VacationBalanceId
+            join toBalance in db.GetTable<VacationBalance>()
+                on transfer.ToVacationBalanceId equals toBalance.VacationBalanceId
+            where transfer.EmployeeId == employeeId
+            orderby transfer.RequestedAt descending
+            select new VacationTransferRequestDto
+            {
+                VacationTransferRequestId = transfer.VacationTransferRequestId,
+                HolidayType = fromBalance.HolidayType,
+                FromVacationBalanceId = transfer.FromVacationBalanceId,
+                FromPeriodStart = fromBalance.PeriodStartDate,
+                ToVacationBalanceId = transfer.ToVacationBalanceId,
+                ToPeriodStart = toBalance.PeriodStartDate,
+                Hours = transfer.Hours,
+                Status = transfer.Status,
+                RequestedAt = transfer.RequestedAt,
+                RejectionReason = transfer.RejectionReason
+            }).ToListAsync();
+    }
+
+    public async Task<int> InsertTransferRequestAsync(VacationTransferRequest request)
+    {
+        return await db.InsertWithInt32IdentityAsync(request);
+    }
 }

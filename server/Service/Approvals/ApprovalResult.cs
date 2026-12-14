@@ -68,4 +68,5 @@ public static class ApprovalIssueCodes
     public const string TransferNotForward = "TRANSFER_NOT_FORWARD";
     public const string TransferExceedsOneWeek = "TRANSFER_EXCEEDS_ONE_WEEK";
     public const string InsufficientBalance = "INSUFFICIENT_BALANCE";
+    public const string TransferHoursInvalid = "TRANSFER_HOURS_INVALID";
 }
