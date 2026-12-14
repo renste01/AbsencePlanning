@@ -1,6 +1,4 @@
 ﻿type AuthResponse = {
-    id: number;
-    employeeId: number;
     email: string;
     userName: string;
     roleName: string;
@@ -12,23 +10,11 @@ async function saveAuthResponse(response: Response): Promise<void> {
 
     const auth = await response.json() as AuthResponse;
     localStorage.setItem("absencePlanning_user", auth.userName);
-    localStorage.setItem("absencePlanning_user_id", String(auth.id));
-    localStorage.setItem("absencePlanning_employee_id", String(auth.employeeId));
     localStorage.setItem("absencePlanning_role", auth.roleName);
     localStorage.setItem("absencePlanning_token", auth.token);
 }
 
 export async function login(username: string, password: string): Promise<void> {
-    // TEMP: dev bypass, remove before deploying
-    if (username === "test" && password === "test") {
-        localStorage.setItem("absencePlanning_user", "test");
-        localStorage.setItem("absencePlanning_employee_id", "0");
-        localStorage.setItem("absencePlanning_user_id", "0");
-        localStorage.setItem("absencePlanning_role", "Employee");
-        localStorage.setItem("absencePlanning_token", "dev-token");
-        return;
-    }
-
     const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

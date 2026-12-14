@@ -80,8 +80,6 @@ async function authedFetch(url: string, options: RequestInit = {}) {
 }
 
 export function ApproveRequestsPage() {
-    const accountantUserAccountId = Number(localStorage.getItem("absencePlanning_user_id"));
-
     const [requests, setRequests] = useState<ApprovalItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -104,7 +102,7 @@ export function ApproveRequestsPage() {
 
         try {
             const res = await authedFetch(
-                `/api/approvals?accountantUserAccountId=${accountantUserAccountId}&view=${targetView}`
+                `/api/approvals?view=${targetView}`
             );
 
             if (!res.ok) throw new Error(await res.text());
@@ -138,14 +136,9 @@ export function ApproveRequestsPage() {
         setActionError(null);
 
         try {
-            const body =
-                action === "approve"
-                    ? { accountantUserAccountId }
-                    : { accountantUserAccountId, reason: reasonText };
-
             const res = await authedFetch(`/api/approvals/${item.kind}/${item.id}/${action}`, {
                 method: "POST",
-                body: JSON.stringify(body),
+                ...(action === "reject" && { body: JSON.stringify({ reason: reasonText }) }),
             });
 
             if (!res.ok) {

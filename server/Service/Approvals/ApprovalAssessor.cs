@@ -99,6 +99,13 @@ public static class ApprovalAssessor
     {
         var assessment = new ApprovalAssessment();
 
+        if (transfer.Hours <= 0 || transfer.Hours != Math.Round(transfer.Hours, 2))
+        {
+            AddWarning(assessment, ApprovalIssueCodes.TransferHoursInvalid, true,
+                "Transferred hours must be greater than zero and have at most two decimal places.");
+            return assessment;
+        }
+
         var from = balances.FirstOrDefault(b => b.VacationBalanceId == transfer.FromVacationBalanceId);
         var to = balances.FirstOrDefault(b => b.VacationBalanceId == transfer.ToVacationBalanceId);
 

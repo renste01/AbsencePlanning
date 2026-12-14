@@ -77,11 +77,8 @@ async function obstacleRequest<T>(url: string, options: RequestInit = {}): Promi
     return await response.json() as T;
 }
 
-export async function getApprovedVacationRequests(
-    accountantUserAccountId: number,
-): Promise<ApprovedVacationRequest[]> {
+export async function getApprovedVacationRequests(): Promise<ApprovedVacationRequest[]> {
     const query = new URLSearchParams({
-        accountantUserAccountId: String(accountantUserAccountId),
         view: "processed",
         kind: "vacation",
     });

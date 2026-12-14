@@ -278,6 +278,26 @@ public class ApprovalAssessorTests
     }
 
     [Fact]
+    public void AssessTransfer_NonPositiveHours_IsBlocked()
+    {
+        var result = ApprovalAssessor.AssessTransfer(
+            Transfer(0m), TestData.Today, TransferBalances(), new List<PlannedVacationDay>(), TestData.FullTimeSchedules());
+
+        Assert.False(result.CanApprove);
+        Assert.Contains(result.Warnings, warning => warning.Code == ApprovalIssueCodes.TransferHoursInvalid);
+    }
+
+    [Fact]
+    public void AssessTransfer_MoreThanTwoDecimalPlaces_IsBlocked()
+    {
+        var result = ApprovalAssessor.AssessTransfer(
+            Transfer(1.234m), TestData.Today, TransferBalances(), new List<PlannedVacationDay>(), TestData.FullTimeSchedules());
+
+        Assert.False(result.CanApprove);
+        Assert.Contains(result.Warnings, warning => warning.Code == ApprovalIssueCodes.TransferHoursInvalid);
+    }
+
+    [Fact]
     public void AssessTransfer_PartTimeLimitIsTheEmployeesOwnWeek()
     {
         var schedules = new List<EmployeeSchedule>

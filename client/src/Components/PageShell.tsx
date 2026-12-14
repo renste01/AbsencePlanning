@@ -166,9 +166,14 @@ export function PageShell({
         role === "SystemOwner"
             ? [
                 {
-                    href: "/",
+                    href: "/admin/brugere",
                     label: "Brugeradministration",
                     icon: <UserIcon size={18} />,
+                },
+                {
+                    href: "/optjening",
+                    label: "Optjening",
+                    icon: <TrendIcon size={18} />,
                 },
             ]
             : role === "Accountant"

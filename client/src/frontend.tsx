@@ -30,6 +30,7 @@ function RoleRoutes({ role }: { role: string | null }) {
             <Routes>
                 <Route path="/" element={<AdminHomePage />} />
                 <Route path="/admin/brugere" element={<UserManagementPage />} />
+                <Route path="/optjening" element={<AccrualPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         );
