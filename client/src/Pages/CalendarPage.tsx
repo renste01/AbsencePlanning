@@ -46,7 +46,10 @@ export function CalendarPage() {
         const lastDay = new Date(year, month + 1, 0).getDate();
         const url = `/api/calendar?fromDate=${toIso(year, month, 1)}&toDate=${toIso(year, month, lastDay)}`;
 
-        fetch(url)
+        const token = localStorage.getItem("absencePlanning_token");
+        fetch(url, {
+            headers: { Authorization: `Bearer ${token}` },
+        })
             .then((res) => {
                 if (!res.ok) throw new Error(String(res.status));
                 return res.json() as Promise<CalendarEvent[]>;

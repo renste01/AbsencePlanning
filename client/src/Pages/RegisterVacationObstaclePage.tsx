@@ -7,7 +7,7 @@ import {
     registerVacationObstacle,
     type ApprovedVacationRequest,
     type VacationObstacleDay,
-} from "../vacationObstacle.ts";
+} from "../Api/vacationObstacle.ts";
 import "../index.css";
 
 type ObstacleSelection = {
@@ -51,7 +51,6 @@ function obstacleLabels(day: VacationObstacleDay): string[] {
 }
 
 export function RegisterVacationObstaclePage() {
-    const accountantUserAccountId = Number(localStorage.getItem("absencePlanning_user_id"));
     const [requests, setRequests] = useState<ApprovedVacationRequest[]>([]);
     const [selectedRequest, setSelectedRequest] = useState<ApprovedVacationRequest | null>(null);
     const [history, setHistory] = useState<VacationObstacleDay[]>([]);
@@ -80,7 +79,7 @@ export function RegisterVacationObstaclePage() {
         setLoadingRequests(true);
         setLoadError(null);
 
-        getApprovedVacationRequests(accountantUserAccountId)
+        getApprovedVacationRequests()
             .then((data) => {
                 if (!cancelled) setRequests(data);
             })
@@ -94,7 +93,7 @@ export function RegisterVacationObstaclePage() {
         return () => {
             cancelled = true;
         };
-    }, [accountantUserAccountId]);
+    }, []);
 
     useEffect(() => {
         if (!selectedRequest) {

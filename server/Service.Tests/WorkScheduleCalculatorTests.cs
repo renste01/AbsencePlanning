@@ -1,4 +1,4 @@
-using Infra.Entities;
+using Service.WorkSchedules;
 using Xunit;
 
 namespace Service.Tests;

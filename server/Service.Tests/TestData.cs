@@ -1,5 +1,7 @@
 using Infra.Dtos;
 using Infra.Entities;
+using Service.VacationRequests;
+using Service.WorkSchedules;
 
 namespace Service.Tests;
 
@@ -95,7 +97,6 @@ public static class TestData
 
     public static CreateVacationRequestDto Request(string type, DateOnly start, DateOnly end) => new()
     {
-        EmployeeId = 1,
         HolidayType = type,
         StartDate = start,
         EndDate = end

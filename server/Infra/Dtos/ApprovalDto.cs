@@ -31,14 +31,8 @@ public class ApprovalItemDto
     public string? ApprovedByName { get; set; }
 }
 
-public class ApprovalDecisionDto
-{
-    public int AccountantUserAccountId { get; set; }
-}
-
 public class RejectApprovalDto
 {
-    public int AccountantUserAccountId { get; set; }
     public string Reason { get; set; } = string.Empty;
 }
 

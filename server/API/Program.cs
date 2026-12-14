@@ -1,13 +1,18 @@
 using API.BackgroundServices;
-using API.Endpoints;
-using Infra;
-using Service;
 using System.Text;
+using Infra.Database;
 using Infra.Entities;
+using Infra.Repositories;
 using LinqToDB.Async;
-using LinqToDB;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Service.Accrual;
+using Service.Approvals;
+using Service.Authentication;
+using Service.Notifications;
+using Service.VacationBalances;
+using Service.VacationObstacles;
+using Service.VacationRequests;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +38,7 @@ builder.Services.AddScoped<ApprovalService>();
 
 // Notification and authentication services
 builder.Services.AddScoped<NotificationService>();
-builder.Services.AddScoped<Authservice>();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<UserAccountService>();
 
@@ -84,7 +89,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<DatabaseConnection>();
-    var authService = scope.ServiceProvider.GetRequiredService<Authservice>();
+    var authService = scope.ServiceProvider.GetRequiredService<AuthService>();
     var password = app.Configuration["Seed:SystemOwnerPassword"];
 
     if (!string.IsNullOrEmpty(password)
@@ -106,17 +111,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/db-test", (DatabaseConnection db) =>
-    $"Forbindelse OK. Employees: {db.Employees.Count()}");
-
-app.MapGet("/api/calendar", async (
-    DateOnly fromDate,
-    DateOnly toDate,
-    CalendarRepository repo) =>
-    await repo.GetEventsAsync(fromDate, toDate));
-
-app.MapVacationBalanceEndpoints();
-app.MapVacationRequestEndpoints();
-app.MapApprovalEndpoints();
-app.MapVacationObstacleEndpoints();
+    $"Forbindelse OK. Employees: {db.Employees.Count()}")
+    .RequireAuthorization();
 
 app.Run();

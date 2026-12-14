@@ -102,19 +102,6 @@ type Notification = {
     seen: boolean;
 };
 
-async function markAllSeen() {
-    const token = localStorage.getItem("absencePlanning_token");
-
-    try {
-        await fetch("/api/notifications/seen-all", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-        });
-        setNotifications((current) => current.map((n) => ({ ...n, seen: true })));
-    } catch {
-    }
-}
-
 export function PageShell({
     title,
     subtitle,
@@ -138,6 +125,7 @@ export function PageShell({
     };
 
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [notificationError, setNotificationError] = useState<string | null>(null);
 
     useEffect(() => {
         const token = localStorage.getItem("absencePlanning_token");
@@ -150,6 +138,27 @@ export function PageShell({
             .catch(() => setNotifications([]));
     }, []);
 
+    async function markAllSeen() {
+        const token = localStorage.getItem("absencePlanning_token");
+
+        try {
+            const response = await fetch("/api/notifications/seen-all", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (!response.ok) {
+                setNotificationError("Notifikationerne kunne ikke markeres som læst.");
+                return;
+            }
+
+            setNotifications((current) => current.map((n) => ({ ...n, seen: true })));
+            setNotificationError(null);
+        } catch {
+            setNotificationError("Notifikationerne kunne ikke markeres som læst.");
+        }
+    }
+
     const hasUnseen = notifications.some((n) => !n.seen);
 
     // Hver rolle har sine egne menupunkter
@@ -157,9 +166,14 @@ export function PageShell({
         role === "SystemOwner"
             ? [
                 {
-                    href: "/",
+                    href: "/admin/brugere",
                     label: "Brugeradministration",
                     icon: <UserIcon size={18} />,
+                },
+                {
+                    href: "/optjening",
+                    label: "Optjening",
+                    icon: <TrendIcon size={18} />,
                 },
             ]
             : role === "Accountant"
@@ -188,12 +202,7 @@ export function PageShell({
                 ]
                 : [
                     {
-                        href: "/profil",
-                        label: "Min konto",
-                        icon: <UserIcon size={18} />,
-                    },
-                    {
-                        href: "/ferie",
+                            href: "/anmod-ferie",
                         label: "Ferie",
                         icon: <CalIcon size={18} />,
                         navKey: "ferie",
@@ -297,30 +306,9 @@ export function PageShell({
                                 <a href="/" style={{ color: c.text }}>
                                     Overblik
                                 </a>
-                                <a href="/profil" style={{ color: c.text }}>
-                                    Profil
+                                <a href="/anmod-ferie" style={{ color: c.text }}>
+                                    Anmod ferie
                                 </a>
-
-                                <details className="mp__dd">
-                                    <summary style={{ color: c.text }}>
-                                        Registreringer{" "}
-                                        <span aria-hidden="true">▾</span>
-                                    </summary>
-
-                                    <div
-                                        style={{
-                                            background: c.surface,
-                                            borderColor: c.border,
-                                        }}
-                                    >
-                                        <a href="/ferie" style={{ color: c.text }}>
-                                            Ferie
-                                        </a>
-                                        <a href="/fravaer" style={{ color: c.text }}>
-                                            Fravær
-                                        </a>
-                                    </div>
-                                </details>
                             </>
                         ) : (
                             items.map((item) => (
@@ -344,8 +332,8 @@ export function PageShell({
                             className="mp__dd"
                             style={chip}
                             onToggle={(event) => {
-                                if ((event.target as HTMLDetailsElement).open) {
-                                    markAllSeen();
+                                if (event.currentTarget.open && hasUnseen) {
+                                    void markAllSeen();
                                 }
                             }}
                         >
@@ -367,6 +355,7 @@ export function PageShell({
                                 )}
                             </summary>
                             <div style={{ background: c.surface, borderColor: c.border, color: c.text }}>
+                                {notificationError && <p role="alert">{notificationError}</p>}
                                 {notifications.length === 0 ? (
                                     <p>Ingen notifikationer</p>
                                 ) : (

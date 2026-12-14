@@ -2,7 +2,7 @@
 using Infra.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Service;
+using Service.Authentication;
 
 namespace API.Controllers;
 
@@ -12,14 +12,14 @@ namespace API.Controllers;
 //authenticates log ins and registers of users. May need changes.
 public class AuthController : ControllerBase
 {
-    private readonly Authservice _authservice;
+    private readonly AuthService _authService;
     private readonly JwtTokenService _jwttokenservice;
 
     public AuthController(
-        Authservice authservice,
+        AuthService authService,
         JwtTokenService jwttokenservice)
     {
-        _authservice = authservice;
+        _authService = authService;
         _jwttokenservice = jwttokenservice;
     }
 
@@ -54,7 +54,7 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<RegisteredUserResponse>> Register(RegisterRequest request)
     {
-        var user = await _authservice.RegisterAsync(
+        var user = await _authService.RegisterAsync(
             request.FirstName,
             request.LastName,
             request.Email,
@@ -76,7 +76,7 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {
-        var user = await _authservice.LoginAsync(
+        var user = await _authService.LoginAsync(
             request.UserName,
             request.Password);
         

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Infra.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Service;
+using Service.Authentication;
 
 namespace API.Controllers;
 

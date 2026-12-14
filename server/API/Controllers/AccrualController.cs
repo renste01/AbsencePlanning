@@ -2,9 +2,8 @@
 using Infra.Dtos;
 using Infra.Entities;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Service;
+using Service.Accrual;
 
 namespace API.Controllers;
 
