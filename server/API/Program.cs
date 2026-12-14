@@ -104,6 +104,10 @@ using (var scope = app.Services.CreateScope())
 app.UseOpenApi();
 app.UseSwaggerUi();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
@@ -113,5 +117,7 @@ app.MapControllers();
 app.MapGet("/db-test", (DatabaseConnection db) =>
     $"Forbindelse OK. Employees: {db.Employees.Count()}")
     .RequireAuthorization();
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
