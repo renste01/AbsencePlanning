@@ -11,16 +11,6 @@ public class Employee
 
     [Column, NotNull] public string LastName { get; set; } = string.Empty;
 
-    [Column] public string? Address { get; set; }
-
-    [Column] public string? PostalCode { get; set; }
-
-    [Column] public string? City { get; set; }
-
-    [Column] public string? Country { get; set; }
-
-    [Column] public string? PhoneNumber { get; set; }
-
     [Column, NotNull] public DateOnly EmployeeStartDate { get; set; }
 
     [Column] public DateOnly? EmployeeEndDate { get; set; }
