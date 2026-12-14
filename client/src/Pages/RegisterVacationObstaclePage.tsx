@@ -7,7 +7,7 @@ import {
     registerVacationObstacle,
     type ApprovedVacationRequest,
     type VacationObstacleDay,
-} from "../vacationObstacle.ts";
+} from "../Api/vacationObstacle.ts";
 import "../index.css";
 
 type ObstacleSelection = {

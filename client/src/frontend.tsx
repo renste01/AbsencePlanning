@@ -20,7 +20,7 @@ import { ApproveRequestsPage } from "./Pages/ApproveRequestsPage.tsx";
 import { CalendarPage } from "./Pages/CalendarPage.tsx";
 import { AccrualPage } from "./Pages/AccrualPage.tsx";
 import { RegisterVacationObstaclePage } from "./Pages/RegisterVacationObstaclePage.tsx";
-import { login } from "./auth.ts";
+import { login } from "./Api/auth.ts";
 import { AuditLogPage } from "./Pages/AuditLogPage.tsx";
 
 // Hver rolle har sin egen forside på "/" og sine egne undersider.

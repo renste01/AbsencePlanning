@@ -7,7 +7,7 @@ import {
     runAccrual,
     type AccrualHistoryItem,
     type AccrualRunResult,
-} from "../accrual.ts";
+} from "../Api/accrual.ts";
 
 const ACCOUNTS = ["Weeks1to5", "Week6"];
 
