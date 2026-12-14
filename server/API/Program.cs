@@ -1,14 +1,10 @@
 using API.BackgroundServices;
-using Infra;
-using Service;
 using System.Text;
 using Infra.Database;
 using Infra.Entities;
 using Infra.Repositories;
 using LinqToDB.Async;
-using LinqToDB;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Service.Accrual;
 using Service.Approvals;
