@@ -52,6 +52,13 @@ const UserIcon = (p: { size?: number }) => (
     </Icon>
 );
 
+const HomeIcon = (p: { size?: number }) => (
+    <Icon {...p}>
+        <path d="m3 10 9-7 9 7" />
+        <path d="M5 9v12h14V9M9 21v-7h6v7" />
+    </Icon>
+);
+
 const CalIcon = (p: { size?: number; stroke?: number }) => (
     <Icon {...p}>
         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -259,7 +266,15 @@ export function PageShell({
                         </button>
                     </div>
 
-                    {items.map((item) => (
+                    <a
+                        className="mp__sidelink"
+                        href="/"
+                        style={pathname === "/" ? activeStyle : { color: c.text }}
+                    >
+                        <HomeIcon size={18} />
+                        <span>Hovedmenu</span>
+                    </a>
+                    {items.filter((item) => item.href !== "/").map((item) => (
                         <a
                             key={item.href}
                             className="mp__sidelink"
@@ -301,17 +316,15 @@ export function PageShell({
                     style={{ background: c.surface, borderColor: c.border }}
                 >
                     <nav className="mp__links" aria-label="Hovedmenu">
+                        <a href="/" style={{ color: c.text }}>
+                            Hovedmenu
+                        </a>
                         {isEmployee ? (
-                            <>
-                                <a href="/" style={{ color: c.text }}>
-                                    Overblik
-                                </a>
-                                <a href="/anmod-ferie" style={{ color: c.text }}>
-                                    Anmod ferie
-                                </a>
-                            </>
+                            <a href="/anmod-ferie" style={{ color: c.text }}>
+                                Anmod ferie
+                            </a>
                         ) : (
-                            items.map((item) => (
+                            items.filter((item) => item.href !== "/").map((item) => (
                                 <a
                                     key={item.href}
                                     href={item.href}
