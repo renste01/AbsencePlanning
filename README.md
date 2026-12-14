@@ -253,6 +253,12 @@ AI was used to review parts of the codebase and provide feedback on code quality
 
 ### AI-generated files
 
+Some of the Frontend was made using AI. The places where AI was used is:
+- `client/src/Pages/AccountantHomePage.tsx`
+- `client/src/Pages/AdminHomePage.tsx`
+- `client/src/Pages/CalendarPage.tsx`
+- `client/src/index.css`
+
 The accrual unit-test has had it's test data created by AI. The tests are located in:
 
 - `server/Service.Tests/AccrualCalculatorTests.cs`
