@@ -1,4 +1,5 @@
 using API.BackgroundServices;
+using API.Controllers;
 using System.Text;
 using Infra.Database;
 using Infra.Entities;
@@ -93,7 +94,7 @@ using (var scope = app.Services.CreateScope())
     var password = app.Configuration["Seed:SystemOwnerPassword"];
 
     if (!string.IsNullOrEmpty(password)
-        && !await db.UserAccounts.AnyAsync(u => u.RoleName == Roles.SystemOwner))
+        && !await db.UserAccounts.AnyAsync(u => u.RoleName == Roles.SystemOwner && !u.IsDeleted))
     {
         await authService.RegisterAsync("System", "Owner", "admin@example.com", password, "admin123", Roles.SystemOwner);
     }
@@ -107,9 +108,30 @@ app.UseSwaggerUi();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-
 app.UseCors("Frontend");
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userAccountId = context.User.GetUserAccountId();
+        if (userAccountId is null)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        var db = context.RequestServices.GetRequiredService<DatabaseConnection>();
+        if (!await db.UserAccounts.AnyAsync(
+                account => account.UserAccountId == userAccountId && !account.IsDeleted))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+    }
+
+    await next();
+});
 app.UseAuthorization();
 
 app.MapControllers();

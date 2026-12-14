@@ -13,13 +13,13 @@ public class UserAccountService(DatabaseConnection db)
 
     public async Task<List<UserAccount>> GetAllAsync()
     {
-        IQueryable<UserAccount> users = _db.UserAccounts;
+        IQueryable<UserAccount> users = _db.UserAccounts.Where(u => !u.IsDeleted);
         return await users.ToListAsync();
     }
 
     public async Task<UserAccount?> GetByIdAsync(int id)
     {
-        IQueryable<UserAccount> users = _db.UserAccounts;
+        IQueryable<UserAccount> users = _db.UserAccounts.Where(u => !u.IsDeleted);
         return await users.FirstOrDefaultAsync(u => u.UserAccountId == id);
     }
 
@@ -46,7 +46,7 @@ public class UserAccountService(DatabaseConnection db)
 
         // Only one Accountant and one SystemOwner are allowed.
         if (IsSingletonRole(roleName) &&
-            await users.AnyAsync(u => u.RoleName == roleName))
+            await users.AnyAsync(u => u.RoleName == roleName && !u.IsDeleted))
             return null;
 
         var hasher = new PasswordHasher();
@@ -104,7 +104,8 @@ public class UserAccountService(DatabaseConnection db)
         if (IsSingletonRole(roleName) &&
             await users.AnyAsync(u =>
                 u.UserAccountId != id &&
-                u.RoleName == roleName))
+                u.RoleName == roleName &&
+                !u.IsDeleted))
             return null;
 
         // Makes sure you can't delete last systemOwner account
@@ -112,7 +113,8 @@ public class UserAccountService(DatabaseConnection db)
             roleName != Roles.SystemOwner &&
             !await users.AnyAsync(u =>
                 u.UserAccountId != id &&
-                u.RoleName == Roles.SystemOwner))
+                u.RoleName == Roles.SystemOwner &&
+                !u.IsDeleted))
             return null;
 
         user.EmployeeId = employeeId;
@@ -158,24 +160,29 @@ public class UserAccountService(DatabaseConnection db)
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(int id, int requestingUserAccountId)
     {
         var user = await GetByIdAsync(id);
         if (user is null)
+            return false;
+
+        if (user.UserAccountId == requestingUserAccountId)
             return false;
 
         // Keeps at least one SystemOwner account
         if (user.RoleName == Roles.SystemOwner &&
             !await _db.UserAccounts.AnyAsync(u =>
                 u.UserAccountId != id &&
-                u.RoleName == Roles.SystemOwner))
+                u.RoleName == Roles.SystemOwner &&
+                !u.IsDeleted))
             return false;
 
-        var deletedRows = await _db.UserAccounts
-            .Where(u => u.UserAccountId == id)
-            .DeleteAsync();
+        var updatedRows = await _db.UserAccounts
+            .Where(u => u.UserAccountId == id && !u.IsDeleted)
+            .Set(u => u.IsDeleted, true)
+            .UpdateAsync();
 
-        return deletedRows > 0;
+        return updatedRows > 0;
     }
 
     private static bool IsValidRole(string roleName)

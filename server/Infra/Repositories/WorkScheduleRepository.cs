@@ -33,7 +33,8 @@ public class WorkScheduleRepository(DatabaseConnection db)
             .Where(employee =>
                 db.UserAccounts.Any(account =>
                     account.EmployeeId == employee.EmployeeId
-                    && account.RoleName == Roles.Employee)
+                    && account.RoleName == Roles.Employee
+                    && !account.IsDeleted)
                 && !db.WorkSchedulePeriods.Any(period =>
                     period.EmployeeId == employee.EmployeeId))
             .ToListAsync();

@@ -116,7 +116,8 @@ public class AuthService(
     {
         var normalizedUserName = userName.Trim().ToLowerInvariant();
         IQueryable<UserAccount> users = _db.UserAccounts;
-        var user = await users.FirstOrDefaultAsync(u => u.UserName == normalizedUserName);
+        var user = await users.FirstOrDefaultAsync(
+            u => u.UserName == normalizedUserName && !u.IsDeleted);
         var hasher = new PasswordHasher();
         
         

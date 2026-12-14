@@ -454,6 +454,10 @@ button.mp__chip {
   overflow-y: auto;
 }
 
+.mp__list--users {
+  max-height: 420px;
+}
+
 .mp__totals {
   display: grid;
   gap: 6px;
