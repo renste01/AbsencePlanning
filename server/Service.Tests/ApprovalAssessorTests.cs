@@ -1,5 +1,7 @@
 ﻿using Infra.Dtos;
 using Infra.Entities;
+using Service.Approvals;
+using Service.VacationRequests;
 using Xunit;
 
 namespace Service.Tests;

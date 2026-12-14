@@ -1,5 +1,6 @@
 using Infra.Dtos;
 using Infra.Entities;
+using Service.VacationBalances;
 using Xunit;
 
 namespace Service.Tests;

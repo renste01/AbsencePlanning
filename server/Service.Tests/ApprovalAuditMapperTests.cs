@@ -1,5 +1,6 @@
 ﻿using Infra.Dtos;
 using Infra.Entities;
+using Service.Approvals;
 using Xunit;
 
 namespace Service.Tests;

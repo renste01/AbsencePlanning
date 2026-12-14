@@ -1,5 +1,5 @@
 using Infra.Entities;
-using Service;
+using Service.VacationObstacles;
 using Xunit;
 
 namespace Service.Tests;

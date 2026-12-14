@@ -1,4 +1,5 @@
 using Infra.Entities;
+using Service.VacationRequests;
 using Xunit;
 
 namespace Service.Tests;

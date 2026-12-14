@@ -1,5 +1,7 @@
 using Infra.Dtos;
 using Infra.Entities;
+using Service.VacationRequests;
+using Service.WorkSchedules;
 
 namespace Service.Tests;
 
