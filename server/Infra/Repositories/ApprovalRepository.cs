@@ -10,7 +10,8 @@ public class ApprovalRepository(DatabaseConnection db)
 {
     public async Task<UserAccount?> GetAccountAsync(int userAccountId)
     {
-        return await db.GetTable<UserAccount>().FirstOrDefaultAsync(a => a.UserAccountId == userAccountId);
+        return await db.GetTable<UserAccount>()
+            .FirstOrDefaultAsync(a => a.UserAccountId == userAccountId && !a.IsDeleted);
     }
 
     public async Task<VacationRequest?> GetVacationRequestAsync(int id)
@@ -31,7 +32,7 @@ public class ApprovalRepository(DatabaseConnection db)
     public async Task<UserAccount?> GetAccountByEmployeeIdAsync(int employeeId)
     {
         return await db.GetTable<UserAccount>()
-            .Where(a => a.EmployeeId == employeeId)
+            .Where(a => a.EmployeeId == employeeId && !a.IsDeleted)
             .OrderBy(a => a.RoleName == Roles.Employee ? 0 : 1)
             .FirstOrDefaultAsync();
     }
@@ -115,7 +116,7 @@ public class ApprovalRepository(DatabaseConnection db)
             .ToListAsync();
 
         var accounts = await db.GetTable<UserAccount>()
-            .Where(a => employeeIds.Contains(a.EmployeeId))
+            .Where(a => employeeIds.Contains(a.EmployeeId) && !a.IsDeleted)
             .ToListAsync();
 
         return employees.ToDictionary(

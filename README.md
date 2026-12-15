@@ -149,6 +149,9 @@ The intended policy, taken from the case clarifications, is:
 - No secret is stored in git. The JWT secret, database connection string and seed password are supplied through user secrets locally and Fly.io secrets in deployment. The Fly.io API token is stored as a GitHub Actions secret.
 
 ## Current project state
+The current project is in a functional state, at least one we are happy with. The current build of the project has log in functionalities that takes you to the right main page, depending on whether you log in as admin, accountant or an employee. The admin has the ability to create new users and can soft delete existing users. The accountant can approve and deny vacation requests, can register if sickness during employees vacations, can see who has vacation and when in the calendar and has and audit log containing all approved requests. Employees can request vacation, see their own vacation requests, can see notifications on whether or not their requests have been approved or denied, as well as see deadline notifications and can also see the calendar. 
+
+The known bugs there are currently is that the deadline notification goes out to all users, including accountants and admins. In the case of the accountants receiving the notification there is a chance the notification is received twice, we do not know how to replicate this bug. 
 
 ## Deployment
 
@@ -268,8 +271,9 @@ We used GitHub Issues and pull requests to split work into feature areas and mer
  
 | Point in time | Screenshot |
 |---|---|
-| Halfway | ![Project board halfway](docs/InsertNameHereMRPenguion.png) |
-| End | ![Project board at the end](docs/InsertNameHereMRPenguion.png) |
+| Halfway | <img width="1792" height="610" alt="image" src="https://github.com/user-attachments/assets/11a55ecd-75e6-4b6a-8a75-127c0c9aeb9d" />
+| End | <img width="1432" height="737" alt="image" src="https://github.com/user-attachments/assets/669135d7-0a10-4f00-a669-3587aabfe8b0" />
+
 
 ## Sustainability
 <img width="529" height="489" alt="image" src="https://github.com/user-attachments/assets/2b09bf2a-4ba3-4392-a036-f5e74765ed36" />
@@ -281,11 +285,15 @@ This means that the users are downloading code that they dont need yet.
 ## Further work
 
 Given more development time, the following work should be prioritized:
+- Fixing the deadline notifications, so that that they don't run on hard coded data and that admins or accountants can change when the notification should be sent out. Also make it so it runs in the background instead of every time the page is refreshed.
+- Adding the ability to mark an employee as dead in the sickness register function.
+- Allow employees to see their profile.
+- Add the ability for employees to add a profile picture, that can then also be seen when they request vacation.
 
 ## AI disclosure
 
 AI was used as a development assistant. The purpose was to support implementation and review, not to replace understanding or verification by the project team.
-AI was used to help structure this README.
+AI was used to help structure this README, but has not written anything in the README otherwise.
 
 ### Brainstorming
 
@@ -295,10 +303,16 @@ AI was used for brainstorming and exploring implementation approaches where rele
 
 AI was used to review parts of the codebase and provide feedback on code quality, maintainability, and potential improvements. The AI-assisted review focused on identifying areas for refactoring, suggesting best practices, and ensuring adherence to coding standards.
 
+### Debugging and solution solving
+
+AI was used when errors or bugs we did not understand appeared. We used AI to help get to the conclusion of what was causing the problems, and used it to help come up with possible solutions. 
+
+
 ### AI-generated files
 
 Some of the Frontend was made using AI. The places where AI was used is:
 - `client/src/Pages/AccountantHomePage.tsx`
+- `client/src/Pages/AuditLogPage.tsx`
 - `client/src/Pages/AdminHomePage.tsx`
 - `client/src/Pages/CalendarPage.tsx`
 - `client/src/index.css`
@@ -306,4 +320,5 @@ Some of the Frontend was made using AI. The places where AI was used is:
 The accrual unit-test has had it's test data created by AI. The tests are located in:
 
 - `server/Service.Tests/AccrualCalculatorTests.cs`
+- `server/Service.Tests/ApprovalAuditMapperTests.cs`
 - `server/Service.Tests/AccrualPlannerTests.cs`

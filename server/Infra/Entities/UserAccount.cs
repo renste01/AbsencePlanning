@@ -17,6 +17,8 @@ public class UserAccount
 
     [Column, NotNull] public string PasswordHash { get; set; } = string.Empty;
 
+    [Column("isDeleted"), NotNull] public bool IsDeleted { get; set; }
+
     [Association(ThisKey = nameof(EmployeeId), OtherKey = nameof(Employee.EmployeeId))]
     public Employee? Employee { get; set; }
 }
