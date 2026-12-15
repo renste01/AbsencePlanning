@@ -107,7 +107,8 @@ public class AccrualRepository(DatabaseConnection db)
 
     public async Task<int?> GetEmployeeIdForUserAsync(int userAccountId)
     {
-        var account = await db.GetTable<UserAccount>().FirstOrDefaultAsync(a => a.UserAccountId == userAccountId);
+        var account = await db.GetTable<UserAccount>()
+            .FirstOrDefaultAsync(a => a.UserAccountId == userAccountId && !a.IsDeleted);
         return account?.EmployeeId;
     }
 

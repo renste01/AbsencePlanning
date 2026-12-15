@@ -1,6 +1,6 @@
 import {useEffect, useState, type FormEvent} from "react";
 import {BE_COLOURS as COLOURS} from "@/Colours.tsx";
-import {changeUserPassword, getUsers, register, type UserAccount} from "../Api/userAccounts.ts";
+import {changeUserPassword, deleteUser, getUsers, register, type UserAccount} from "../Api/userAccounts.ts";
 import {PageShell} from "../Components/PageShell.tsx";
 import {RegisterPage} from "./RegisterPage.tsx";
 
@@ -57,6 +57,25 @@ export function UserManagementPage() {
         }
     }
 
+    async function handleDelete(id: number, userName: string) {
+        if (!window.confirm(`Er du sikker på, at du vil slette brugeren "${userName}"?`))
+            return;
+
+        setBusyUserId(id);
+        setError(null);
+        setMessage(null);
+
+        try {
+            await deleteUser(id);
+            await loadUsers();
+            setMessage(`Brugeren "${userName}" blev slettet.`);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Brugeren kunne ikke slettes.");
+        } finally {
+            setBusyUserId(null);
+        }
+    }
+
     return (
         <PageShell
             title="Brugeradministration"
@@ -76,7 +95,7 @@ export function UserManagementPage() {
                     {users.length === 0 ? (
                         <p className="mp__empty">Ingen brugere at vise.</p>
                     ) : (
-                        <ul className="mp__list mp__list--scroll">
+                        <ul className="mp__list mp__list--scroll mp__list--users">
                             {users.map((user) => (
                                 <li key={user.userAccountId} style={{borderColor: c.border}}>
                                     <div>
@@ -104,6 +123,17 @@ export function UserManagementPage() {
                                                 </button>
                                             </form>
                                         ) : null}
+                                        {user.userName !== localStorage.getItem("absencePlanning_user") && (
+                                            <button
+                                                className="mp__chip"
+                                                type="button"
+                                                disabled={busyUserId === user.userAccountId}
+                                                style={chip}
+                                                onClick={() => handleDelete(user.userAccountId, user.userName)}
+                                            >
+                                                {busyUserId === user.userAccountId ? "Behandler..." : "Slet bruger"}
+                                            </button>
+                                        )}
                                     </div>
                                 </li>
                             ))}

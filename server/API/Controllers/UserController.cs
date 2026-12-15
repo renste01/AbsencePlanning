@@ -114,8 +114,11 @@ public class UserController(UserAccountService userAccountService) : ControllerB
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await userAccountService.DeleteAsync(id);
+        var requestingUserAccountId = User.GetUserAccountId();
+        if (requestingUserAccountId is null)
+            return Unauthorized();
 
+        var deleted = await userAccountService.DeleteAsync(id, requestingUserAccountId.Value);
         if (deleted)
             return NoContent();
 
@@ -123,7 +126,7 @@ public class UserController(UserAccountService userAccountService) : ControllerB
         if (user is null)
             return NotFound();
 
-        return Conflict("The only SystemOwner account cannot be deleted.");
+        return Conflict("You cannot delete your own account or the only active SystemOwner account.");
     }
 
     private static UserResponse ToResponse(UserAccount user)
