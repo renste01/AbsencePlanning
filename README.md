@@ -4,7 +4,13 @@ AbsencePlanning is a web-based absence and vacation planning system. It provides
 
 This repository contains a React client and an ASP.NET Core API backed by PostgreSQL.
 
+### Deployment Links
+#### Client: https://absence-planning.fly.dev/
+#### Swagger/API: https://absence-planning.fly.dev/swagger/
+
 > **Project status:** The main workflows are implemented, but this is an active exam project.
+
+___
 
 ## Contents
 
@@ -20,6 +26,8 @@ This repository contains a React client and an ASP.NET Core API backed by Postgr
 - [Sustainability](#sustainability)
 - [Further work](#further-work)
 - [AI disclosure](#ai-disclosure)
+
+_____
 
 ## Features
 
@@ -56,6 +64,8 @@ The accrual implementation calculates monthly hours based on the employee's empl
 - Week 6, using the calendar year.
 
 The API includes a preview operation and a run operation. The planner identifies already-credited periods to avoid crediting the same employee/account twice.
+
+______________
 
 ## Architecture and technology
 
@@ -98,6 +108,7 @@ AbsencePlanning/
 ```
 
 The backend separates HTTP concerns, infrastructure/database access, and business logic. Service code is grouped into feature folders such as `Accrual`, `Approvals`, `Authentication`, `VacationBalances`, and `VacationRequests`. The client contains role-specific page routes and shared layout components.
+_________
 
 ## Roles and authorization
 
@@ -147,12 +158,13 @@ The intended policy, taken from the case clarifications, is:
 - Employee and Accountant IDs used are used by the API from the JWT rather than accepted from the client as proof of identity.
 - The first SystemOwner is created at startup only if no SystemOwner exists and the `Seed:SystemOwnerPassword` setting is present. Its user name is `admin123`. The password is never in the repository.
 - No secret is stored in git. The JWT secret, database connection string and seed password are supplied through user secrets locally and Fly.io secrets in deployment. The Fly.io API token is stored as a GitHub Actions secret.
+_______
 
 ## Current project state
 The current project is in a functional state, at least one we are happy with. The current build of the project has log in functionalities that takes you to the right main page, depending on whether you log in as admin, accountant or an employee. The admin has the ability to create new users and can soft delete existing users. The accountant can approve and deny vacation requests, can register if sickness during employees vacations, can see who has vacation and when in the calendar and has and audit log containing all approved requests. Employees can request vacation, see their own vacation requests, can see notifications on whether or not their requests have been approved or denied, as well as see deadline notifications and can also see the calendar. 
 
 The known bugs there are currently is that the deadline notification goes out to all users, including accountants and admins. In the case of the accountants receiving the notification there is a chance the notification is received twice, we do not know how to replicate this bug. 
-
+___________
 ## Deployment
 
 ### How a deploy starts
@@ -182,6 +194,7 @@ Because of this, one ASP.NET Core app serves both the client and the API from th
 - **The database is not set up automatically.** Neither the Docker image nor the workflow creates or migrates it. A reachable PostgreSQL database with the correct schema must exist before the app starts.
 - **No tests run before deploying.** The workflow skips the test suite and the frontend typecheck. The Docker build compiles and publishes the app, but it does not run tests either.
 - **The Fly.io setup action isn't pinned.** It is referenced through its `master` branch instead of a fixed release, so it could change without warning.
+_________________________
 
 ## Getting started
 
@@ -230,7 +243,7 @@ dotnet test server/Service.Tests
 ```bash
 docker build -t absenceplanning .
 ```
-
+_______
 ## Configuration
 
 The API reads its settings from environment variables. On Fly.io, write them with a double underscore (`__`) where a `:` would normally go. For example, `Jwt:Secret` becomes `Jwt__Secret`.
@@ -248,10 +261,11 @@ To set these on Fly.io, use `fly secrets set`. The app name comes from `fly.toml
 fly secrets set ConnectionStrings__DefaultConnection="<PostgreSQL connection string>" Jwt__Secret="<random secret of at least 32 characters>" Seed__SystemOwnerPassword="<initial SystemOwner password>" --app absence-planning
 ```
 `FLY_API_TOKEN` is set separately as a GitHub Actions secret, so the workflow is allowed to deploy.
-
+__________
 ## Testing strategy
 
 The backend uses xUnit and follows a unit-testing approach for business logic. The test project is `server/Service.Tests`.
+For this project we have opted to use Test-Later (TL) as our test method.
 
 The current tests cover areas including:
 
@@ -262,7 +276,7 @@ The current tests cover areas including:
 
 The test suite focuses on deterministic business rules and calculation edge cases. The tests use test data and fixed dates where needed rather than depending on a live database.
 
-
+_______
 ## Project progression
 
 We used GitHub Issues and pull requests to split work into feature areas and merge them into the main branch. Examples from the repository history include login and password hashing, database setup, calendar/accounting requirements, approval flows, SystemOwner account management, accountant/admin pages, accrual calculations, and notifications. The history has more than 120 commits and 50 pull requests. Feature work happened on separate branches such as `Pages-Accountant-Admin`, `MonthlyAccrualBackend`, `Notifications-front-and-backend` and `IllnessUnderVacation`, and each was merged back through a pull request.
@@ -274,6 +288,7 @@ We used GitHub Issues and pull requests to split work into feature areas and mer
 | Halfway | <img width="1792" height="610" alt="image" src="https://github.com/user-attachments/assets/11a55ecd-75e6-4b6a-8a75-127c0c9aeb9d" />
 | End | <img width="1432" height="737" alt="image" src="https://github.com/user-attachments/assets/669135d7-0a10-4f00-a669-3587aabfe8b0" />
 
+_____
 
 ## Sustainability
 <img width="529" height="489" alt="image" src="https://github.com/user-attachments/assets/2b09bf2a-4ba3-4392-a036-f5e74765ed36" />
@@ -282,6 +297,8 @@ We used GitHub Issues and pull requests to split work into feature areas and mer
 Lighthouse identified a potential saving of approximately 220 KiB through more efficient cache lifetimes and approximately 99 KiB by removing unused JavaScript. Optimising these would reduce the amount of data transferred per page view, and thereby the energy consumed by servers, networks and end-user devices. As few third-party scripts are used, the main improvements would be a better caching strategy and splitting the JavaScript bundle.
 This means that the users are downloading code that they dont need yet.
 
+_____
+
 ## Further work
 
 Given more development time, the following work should be prioritized:
@@ -289,6 +306,8 @@ Given more development time, the following work should be prioritized:
 - Adding the ability to mark an employee as dead in the sickness register function.
 - Allow employees to see their profile.
 - Add the ability for employees to add a profile picture, that can then also be seen when they request vacation.
+
+____
 
 ## AI disclosure
 
