@@ -146,11 +146,39 @@ The intended policy, taken from the case clarifications, is:
 - The client stores the token in `localStorage` and sends it as a `Bearer` token.
 - Employee and Accountant IDs used are used by the API from the JWT rather than accepted from the client as proof of identity.
 - The first SystemOwner is created at startup only if no SystemOwner exists and the `Seed:SystemOwnerPassword` setting is present. Its user name is `admin123`. The password is never in the repository.
-- No secret is stored in git. The JWT secret, database connection string, seed password and Fly.io API token are supplied through user secrets locally and through Fly.io secrets and GitHub Actions secrets in deployment.
+- No secret is stored in git. The JWT secret, database connection string and seed password are supplied through user secrets locally and Fly.io secrets in deployment. The Fly.io API token is stored as a GitHub Actions secret.
 
 ## Current project state
 
 ## Deployment
+
+### How a deploy starts
+
+Every push to `main` or `master` triggers the GitHub Actions workflow in `.github/workflows/fly-deploy.yml`. The workflow runs `flyctl deploy --remote-only`, using the `FLY_API_TOKEN` secret to log in.
+
+### How the app is built
+
+Fly.io builds a Docker image from the `Dockerfile` in the repository root. The build does three things:
+
+1. Builds the client with Bun.
+2. Publishes the API in Release mode.
+3. Copies the client build into the API's `wwwroot` folder.
+
+Because of this, one ASP.NET Core app serves both the client and the API from the same origin on port `8080`. Client-side routes fall back to `index.html`, while unknown `/api` routes return a `404`.
+
+### Fly.io settings (`fly.toml`)
+
+- HTTPS is enforced.
+- The service listens internally on port `8080`.
+- Auto-stop and auto-start are on, but one machine always stays running.
+- The VM has 1 CPU and 256 MB of memory.
+- No health check is configured.
+
+### Limitations
+
+- **The database is not set up automatically.** Neither the Docker image nor the workflow creates or migrates it. A reachable PostgreSQL database with the correct schema must exist before the app starts.
+- **No tests run before deploying.** The workflow skips the test suite and the frontend typecheck. The Docker build compiles and publishes the app, but it does not run tests either.
+- **The Fly.io setup action isn't pinned.** It is referenced through its `master` branch instead of a fixed release, so it could change without warning.
 
 ## Getting started
 
@@ -201,6 +229,22 @@ docker build -t absenceplanning .
 ```
 
 ## Configuration
+
+The API reads its settings from environment variables. On Fly.io, write them with a double underscore (`__`) where a `:` would normally go. For example, `Jwt:Secret` becomes `Jwt__Secret`.
+
+| Environment variable | Required? | What it does |
+|---|---|---|
+| `ConnectionStrings__DefaultConnection` | Yes | The connection string for the PostgreSQL database. `ConnectionStrings__Default` also works. |
+| `Jwt__Secret` | Yes | The secret key used to sign login tokens (JWTs). Uses a random value of at least 32 characters. |
+| `Seed__SystemOwnerPassword` | First setup only | The password for the first admin account. The account is only created if no `SystemOwner` exists yet. |
+| `Accrual__AutoRun` | No | Set to `false` to turn off the background accrual service. By default it is on: it catches up when the app starts. |
+
+To set these on Fly.io, use `fly secrets set`. The app name comes from `fly.toml`:
+
+```bash
+fly secrets set ConnectionStrings__DefaultConnection="<PostgreSQL connection string>" Jwt__Secret="<random secret of at least 32 characters>" Seed__SystemOwnerPassword="<initial SystemOwner password>" --app absence-planning
+```
+`FLY_API_TOKEN` is set separately as a GitHub Actions secret, so the workflow is allowed to deploy.
 
 ## Testing strategy
 
